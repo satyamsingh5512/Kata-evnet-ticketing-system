@@ -51,10 +51,10 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Results are paginated and report the total count
 
 ## Slice 5: Search events
-- [ ] Users can search by part of the name, ignoring case
-- [ ] Users can filter by venue, category, a start date range and a price range
-- [ ] Filters combine, so every returned event matches all given filters
-- [ ] An invalid filter (unknown category, min price above max price, from date after to date) is rejected
+- [x] Users can search by part of the name, ignoring case
+- [x] Users can filter by venue, category, a start date range and a price range
+- [x] Filters combine, so every returned event matches all given filters
+- [x] An invalid filter (unknown category, min price above max price, from date after to date) is rejected
 
 ## Slice 6: Admin updates and deletes an event
 - [ ] An admin can update an event's code, name, venue, category, start time and price

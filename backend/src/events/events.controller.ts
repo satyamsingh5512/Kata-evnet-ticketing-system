@@ -12,6 +12,11 @@ export class EventsController {
     return this.eventsService.findUpcoming(search);
   }
 
+  @Get('search')
+  search(@Query({ schema: eventSearchSchema }) search: EventSearch) {
+    return this.eventsService.findUpcoming(search);
+  }
+
   @Post()
   @AdminOnly()
   create(@Body({ schema: createEventSchema }) input: CreateEventInput) {

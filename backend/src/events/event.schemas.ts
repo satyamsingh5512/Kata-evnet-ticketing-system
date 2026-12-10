@@ -26,9 +26,35 @@ export const createEventSchema = z.object({
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
-export const eventSearchSchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(50, 'can be at most 50').default(20),
-});
+const optionalDate = z.iso
+  .datetime({ offset: true, message: 'must be an ISO date and time' })
+  .transform((value) => new Date(value))
+  .optional();
+
+const optionalAmount = z.coerce.number().int('must be a whole number').min(0, 'cannot be negative').optional();
+
+export const eventSearchSchema = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(50, 'can be at most 50').default(20),
+    name: z.string().trim().min(1).optional(),
+    venue: z.string().trim().min(1).optional(),
+    category: z.enum(EventCategory).optional(),
+    from: optionalDate,
+    to: optionalDate,
+    minPriceInCents: optionalAmount,
+    maxPriceInCents: optionalAmount,
+  })
+  .refine((search) => !search.from || !search.to || search.from <= search.to, {
+    message: 'from must be before to',
+    path: ['from'],
+  })
+  .refine(
+    (search) =>
+      search.minPriceInCents === undefined ||
+      search.maxPriceInCents === undefined ||
+      search.minPriceInCents <= search.maxPriceInCents,
+    { message: 'minPriceInCents must not be above maxPriceInCents', path: ['minPriceInCents'] },
+  );
 
 export type EventSearch = z.infer<typeof eventSearchSchema>;

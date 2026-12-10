@@ -20,7 +20,7 @@ export class EventsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findUpcoming(search: EventSearch) {
-    const where: Prisma.EventWhereInput = { startsAt: { gt: new Date() } };
+    const where = buildSearchFilter(search, new Date());
     const [items, total] = await this.prisma.$transaction([
       this.prisma.event.findMany({
         where,
@@ -42,4 +42,16 @@ export class EventsService {
       throw error;
     }
   }
+}
+
+// Every filter is optional; unset ones become `undefined`, which Prisma ignores.
+function buildSearchFilter(search: EventSearch, now: Date): Prisma.EventWhereInput {
+  const startsAfter = search.from && search.from > now ? search.from : now;
+  return {
+    startsAt: { gt: startsAfter, lte: search.to },
+    name: search.name ? { contains: search.name, mode: 'insensitive' } : undefined,
+    venue: search.venue ? { contains: search.venue, mode: 'insensitive' } : undefined,
+    category: search.category,
+    priceInCents: { gte: search.minPriceInCents, lte: search.maxPriceInCents },
+  };
 }
