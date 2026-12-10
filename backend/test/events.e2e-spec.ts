@@ -227,4 +227,108 @@ describe('Events', () => {
       expect(response.body.message).toEqual(expect.any(String));
     });
   });
+
+  describe('PUT /api/events/:id', () => {
+    it('lets an admin update the event details', async () => {
+      const event = await seedEvent(ctx, { code: 'OLD-1', name: 'Old name' });
+      const newStart = hoursFromNow(100).toISOString();
+
+      const response = await api()
+        .put(`/api/events/${event.id}`)
+        .set('Authorization', admin.authHeader)
+        .send({ code: 'new-1', name: 'New name', venue: 'New venue', category: 'THEATRE', startsAt: newStart, priceInCents: 999 })
+        .expect(200);
+
+      expect(response.body).toMatchObject({
+        id: event.id,
+        code: 'NEW-1',
+        name: 'New name',
+        venue: 'New venue',
+        category: 'THEATRE',
+        startsAt: newStart,
+        priceInCents: 999,
+        seatsAvailable: event.seatsAvailable,
+      });
+    });
+
+    it('allows a partial update that keeps the event code', async () => {
+      const event = await seedEvent(ctx, { code: 'KEEP-1' });
+
+      const response = await api()
+        .put(`/api/events/${event.id}`)
+        .set('Authorization', admin.authHeader)
+        .send({ code: 'KEEP-1', name: 'Renamed' })
+        .expect(200);
+
+      expect(response.body).toMatchObject({ code: 'KEEP-1', name: 'Renamed', venue: event.venue });
+    });
+
+    it('rejects a code that another event already uses', async () => {
+      await seedEvent(ctx, { code: 'TAKEN-1' });
+      const event = await seedEvent(ctx, { code: 'MINE-1' });
+
+      const response = await api()
+        .put(`/api/events/${event.id}`)
+        .set('Authorization', admin.authHeader)
+        .send({ code: 'taken-1' })
+        .expect(409);
+
+      expect(response.body.message).toBe('Event code TAKEN-1 is already in use');
+    });
+
+    it('does not allow seats to be changed through an update', async () => {
+      const event = await seedEvent(ctx, { seatsAvailable: 10 });
+
+      await api()
+        .put(`/api/events/${event.id}`)
+        .set('Authorization', admin.authHeader)
+        .send({ seatsAvailable: 500 })
+        .expect(400);
+
+      const stored = await ctx.prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+      expect(stored.seatsAvailable).toBe(10);
+    });
+
+    it('does not let a normal user update an event', async () => {
+      const event = await seedEvent(ctx);
+
+      await api().put(`/api/events/${event.id}`).set('Authorization', customer.authHeader).send({ name: 'Hacked' }).expect(403);
+    });
+
+    it('returns not found for an unknown event', async () => {
+      const response = await api()
+        .put('/api/events/00000000-0000-0000-0000-000000000000')
+        .set('Authorization', admin.authHeader)
+        .send({ name: 'Ghost' })
+        .expect(404);
+
+      expect(response.body.message).toBe('Event not found');
+    });
+  });
+
+  describe('DELETE /api/events/:id', () => {
+    it('lets an admin delete an event with no bookings', async () => {
+      const event = await seedEvent(ctx);
+
+      await api().delete(`/api/events/${event.id}`).set('Authorization', admin.authHeader).expect(204);
+
+      expect(await ctx.prisma.event.count()).toBe(0);
+    });
+
+    it('does not let a normal user delete an event', async () => {
+      const event = await seedEvent(ctx);
+
+      await api().delete(`/api/events/${event.id}`).set('Authorization', customer.authHeader).expect(403);
+      expect(await ctx.prisma.event.count()).toBe(1);
+    });
+
+    it('returns not found for an unknown event', async () => {
+      const response = await api()
+        .delete('/api/events/00000000-0000-0000-0000-000000000000')
+        .set('Authorization', admin.authHeader)
+        .expect(404);
+
+      expect(response.body.message).toBe('Event not found');
+    });
+  });
 });
