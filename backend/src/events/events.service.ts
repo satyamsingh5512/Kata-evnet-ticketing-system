@@ -6,6 +6,10 @@ import { type CachedEvent, EventListCache } from './event-list-cache.js';
 import type { CreateEventInput, EventSearch, UpdateEventInput } from './event.schemas.js';
 import { publicEventFields } from './event.fields.js';
 
+// Exact totals up to this many matches; beyond it the API reports "1,000+". Counting every
+// match on a large search costs tens of milliseconds and nobody pages that far.
+const TOTAL_CAP = 1000;
+
 @Injectable()
 export class EventsService {
   constructor(
@@ -16,12 +20,13 @@ export class EventsService {
   async findUpcoming(search: EventSearch) {
     const { page, pageSize, ...filters } = search;
     // Independent queries, so they run in parallel on two pooled connections.
-    const [cachedItems, total] = await Promise.all([
+    const [cachedItems, matching] = await Promise.all([
       this.listCache.pages.getOrLoad(JSON.stringify(search), () => this.queryPage(search)),
       this.listCache.totals.getOrLoad(JSON.stringify(filters), () => this.countMatching(search)),
     ]);
     const items = await this.withCurrentSeats(cachedItems);
-    return { items, total, page, pageSize };
+    const isTotalCapped = matching > TOTAL_CAP;
+    return { items, total: isTotalCapped ? TOTAL_CAP : matching, isTotalCapped, page, pageSize };
   }
 
   private queryPage(search: EventSearch): Promise<CachedEvent[]> {
@@ -35,8 +40,10 @@ export class EventsService {
     });
   }
 
+  // Counts one row past the cap, so the database can stop early on huge result sets and we
+  // still know whether the cap was hit.
   private countMatching(search: EventSearch): Promise<number> {
-    return this.prisma.event.count({ where: buildSearchFilter(search, new Date()) });
+    return this.prisma.event.count({ where: buildSearchFilter(search, new Date()), take: TOTAL_CAP + 1 });
   }
 
   // A primary-key lookup for at most one page of ids. It keeps seat counts exact and drops

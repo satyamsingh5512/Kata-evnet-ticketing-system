@@ -26,6 +26,8 @@ export interface TicketedEvent {
 export interface Page<T> {
   items: T[];
   total: number;
+  // True when there are more matches than `total`; the server stops counting at a cap.
+  isTotalCapped: boolean;
   page: number;
   pageSize: number;
 }

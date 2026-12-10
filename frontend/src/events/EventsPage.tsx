@@ -70,7 +70,7 @@ function EventResults({ query, isFiltered, onPageChange, onBook }: EventResultsP
     );
   }
 
-  const { items, total, page, pageSize } = query.data;
+  const { items, total, isTotalCapped, page, pageSize } = query.data;
   if (items.length === 0) {
     return <EmptyState>{isFiltered ? 'No events match these filters.' : 'No upcoming events yet.'}</EmptyState>;
   }
@@ -84,7 +84,12 @@ function EventResults({ query, isFiltered, onPageChange, onBook }: EventResultsP
           </li>
         ))}
       </ul>
-      <Pagination page={page} pageCount={Math.ceil(total / pageSize)} onChange={onPageChange} />
+      <Pagination
+        page={page}
+        pageCount={Math.ceil(total / pageSize)}
+        hasMorePages={isTotalCapped && items.length === pageSize}
+        onChange={onPageChange}
+      />
     </>
   );
 }

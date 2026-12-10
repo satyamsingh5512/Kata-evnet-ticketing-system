@@ -61,6 +61,7 @@ export function ManageEventsPage() {
           <Pagination
             page={eventsQuery.data.page}
             pageCount={Math.ceil(eventsQuery.data.total / eventsQuery.data.pageSize)}
+            hasMorePages={eventsQuery.data.isTotalCapped && eventsQuery.data.items.length === eventsQuery.data.pageSize}
             onChange={setPage}
           />
         </>
