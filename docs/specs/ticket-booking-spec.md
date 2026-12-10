@@ -25,12 +25,12 @@ found, 409 the request conflicts with current state (duplicate code, not enough 
 started, already cancelled). Every error body has a human-readable `message`.
 
 ## Slice 1: Register
-- [ ] A visitor can register with name, email and password and gets back the user without the password
-- [ ] A new account always has the USER role, even if the request asks for ADMIN
-- [ ] Registering with an email that already exists is rejected
-- [ ] Email is matched ignoring case, so `A@x.com` and `a@x.com` are the same account
-- [ ] Registration is rejected when the email is invalid, the name is empty or the password is shorter than 8 characters
-- [ ] The password is never stored in plain text
+- [x] A visitor can register with name, email and password and gets back the user without the password
+- [x] A new account always has the USER role, even if the request asks for ADMIN
+- [x] Registering with an email that already exists is rejected
+- [x] Email is matched ignoring case, so `A@x.com` and `a@x.com` are the same account
+- [x] Registration is rejected when the email is invalid, the name is empty or the password is shorter than 8 characters
+- [x] The password is never stored in plain text
 
 ## Slice 2: Log in
 - [ ] A registered user can log in with email and password and receives an access token and their profile
