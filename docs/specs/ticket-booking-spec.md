@@ -102,9 +102,9 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] The page has loading, empty and error states
 
 ## Slice 13: Frontend booking
-- [ ] Each event has a Book button that lets the user choose a ticket count and shows the total before confirming
-- [ ] The Book button is disabled when the event is sold out or has started, with the reason shown
-- [ ] After booking, seats left update and the user sees a confirmation
+- [x] Each event has a Book button that lets the user choose a ticket count and shows the total before confirming
+- [x] The Book button is disabled when the event is sold out or has started, with the reason shown
+- [x] After booking, seats left update and the user sees a confirmation
 
 ## Slice 14: Frontend My Bookings
 - [ ] The My Bookings page lists the user's bookings with status and total
