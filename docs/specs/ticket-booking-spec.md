@@ -33,10 +33,10 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] The password is never stored in plain text
 
 ## Slice 2: Log in
-- [ ] A registered user can log in with email and password and receives an access token and their profile
-- [ ] Login with a wrong password is rejected with the same message as an unknown email
-- [ ] Protected endpoints reject requests with no token
-- [ ] Protected endpoints reject requests with an invalid or expired token
+- [x] A registered user can log in with email and password and receives an access token and their profile
+- [x] Login with a wrong password is rejected with the same message as an unknown email
+- [x] Protected endpoints reject requests with no token
+- [x] Protected endpoints reject requests with an invalid or expired token
 
 ## Slice 3: Admin creates an event
 - [ ] An admin can create an event with code, name, venue, category, start date and time, price and seats
