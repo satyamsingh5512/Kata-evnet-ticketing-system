@@ -66,14 +66,14 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Updating or deleting an unknown event returns not found
 
 ## Slice 7: Book tickets
-- [ ] A user can book tickets for an upcoming event and seats available drop by that number
-- [ ] The booking stores the user, event, tickets, total price (ticket price times tickets), booking time and status CONFIRMED
-- [ ] The total keeps the price at booking time when the event price changes later
-- [ ] Ticket counts that are not whole numbers or below 1 are rejected and seats do not change
-- [ ] Booking more tickets than seats available is rejected and seats do not change
-- [ ] Booking an event that has already started is rejected
-- [ ] Booking an unknown event returns not found
-- [ ] When many users book at once, seats never go below zero and every confirmed ticket has a seat
+- [x] A user can book tickets for an upcoming event and seats available drop by that number
+- [x] The booking stores the user, event, tickets, total price (ticket price times tickets), booking time and status CONFIRMED
+- [x] The total keeps the price at booking time when the event price changes later
+- [x] Ticket counts that are not whole numbers or below 1 are rejected and seats do not change
+- [x] Booking more tickets than seats available is rejected and seats do not change
+- [x] Booking an event that has already started is rejected
+- [x] Booking an unknown event returns not found
+- [x] When many users book at once, seats never go below zero and every confirmed ticket has a seat
 
 ## Slice 8: Admin adds seats
 - [ ] An admin can add a whole number of seats (at least 1) to an event
