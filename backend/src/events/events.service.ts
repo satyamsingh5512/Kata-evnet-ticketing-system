@@ -50,6 +50,19 @@ export class EventsService {
     }
   }
 
+  async addSeats(id: string, seats: number) {
+    try {
+      // An atomic increment, so it is safe while bookings are taking seats at the same time.
+      return await this.prisma.event.update({
+        where: { id },
+        data: { seatsAvailable: { increment: seats } },
+        select: publicEventFields,
+      });
+    } catch (error) {
+      throw translateWriteError(error);
+    }
+  }
+
   remove(id: string): Promise<void> {
     return this.prisma.$transaction(async (tx) => {
       // Lock the event row first. Bookings take seats by updating this same row, so no new

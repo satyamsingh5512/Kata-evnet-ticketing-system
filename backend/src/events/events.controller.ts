@@ -1,6 +1,8 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
 import { AdminOnly } from '../auth/admin.guard.js';
 import {
+  type AddSeatsInput,
+  addSeatsSchema,
   type CreateEventInput,
   createEventSchema,
   type EventSearch,
@@ -35,6 +37,13 @@ export class EventsController {
   @AdminOnly()
   update(@Param('id') id: string, @Body({ schema: updateEventSchema }) input: UpdateEventInput) {
     return this.eventsService.update(id, input);
+  }
+
+  @Post(':id/add-seats')
+  @AdminOnly()
+  @HttpCode(200)
+  addSeats(@Param('id') id: string, @Body({ schema: addSeatsSchema }) input: AddSeatsInput) {
+    return this.eventsService.addSeats(id, input.seats);
   }
 
   @Delete(':id')

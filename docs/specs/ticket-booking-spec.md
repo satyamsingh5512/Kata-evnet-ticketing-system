@@ -76,9 +76,9 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] When many users book at once, seats never go below zero and every confirmed ticket has a seat
 
 ## Slice 8: Admin adds seats
-- [ ] An admin can add a whole number of seats (at least 1) to an event
-- [ ] A normal user cannot add seats
-- [ ] Adding seats to an unknown event returns not found
+- [x] An admin can add a whole number of seats (at least 1) to an event
+- [x] A normal user cannot add seats
+- [x] Adding seats to an unknown event returns not found
 
 ## Slice 9: My bookings
 - [ ] A user sees their own bookings with the event details, newest first
