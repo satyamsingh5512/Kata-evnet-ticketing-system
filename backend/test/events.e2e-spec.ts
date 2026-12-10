@@ -354,4 +354,51 @@ describe('Events', () => {
       expect(response.body.message).toBe('Event not found');
     });
   });
+
+  describe('POST /api/events/:id/add-seats', () => {
+    const addSeats = (eventId: string, body: object, user = admin) =>
+      api().post(`/api/events/${eventId}/add-seats`).set('Authorization', user.authHeader).send(body);
+
+    it('lets an admin add seats to an event', async () => {
+      const event = await seedEvent(ctx, { seatsAvailable: 10 });
+
+      const response = await addSeats(event.id, { seats: 50 }).expect(200);
+
+      expect(response.body).toMatchObject({ id: event.id, seatsAvailable: 60 });
+    });
+
+    it('reopens a sold-out event', async () => {
+      const event = await seedEvent(ctx, { seatsAvailable: 0 });
+
+      const response = await addSeats(event.id, { seats: 5 }).expect(200);
+
+      expect(response.body.seatsAvailable).toBe(5);
+    });
+
+    it.each([
+      ['zero seats', { seats: 0 }],
+      ['a fraction', { seats: 2.5 }],
+      ['a negative number', { seats: -10 }],
+      ['no seat count', {}],
+    ])('rejects %s', async (_case, body) => {
+      const event = await seedEvent(ctx, { seatsAvailable: 10 });
+
+      const response = await addSeats(event.id, body).expect(400);
+
+      expect(response.body.message).toMatch(/seats/);
+      expect((await ctx.prisma.event.findUniqueOrThrow({ where: { id: event.id } })).seatsAvailable).toBe(10);
+    });
+
+    it('does not let a normal user add seats', async () => {
+      const event = await seedEvent(ctx, { seatsAvailable: 10 });
+
+      await addSeats(event.id, { seats: 5 }, customer).expect(403);
+    });
+
+    it('returns not found for an unknown event', async () => {
+      const response = await addSeats('00000000-0000-0000-0000-000000000000', { seats: 5 }).expect(404);
+
+      expect(response.body.message).toBe('Event not found');
+    });
+  });
 });
