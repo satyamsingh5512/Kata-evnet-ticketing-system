@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { createApp } from '../src/app.factory.js';
-import type { Role } from '../src/generated/prisma/client.js';
+import type { Prisma, Role } from '../src/generated/prisma/client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 export interface TestContext {
@@ -50,4 +50,23 @@ export async function createUser(ctx: TestContext, role: Role = 'USER'): Promise
 
 export function hoursFromNow(hours: number): Date {
   return new Date(Date.now() + hours * 60 * 60 * 1000);
+}
+
+let eventCounter = 0;
+
+// Inserts straight into the database so tests can also create events that already started.
+export async function seedEvent(ctx: TestContext, overrides: Partial<Prisma.EventCreateInput> = {}) {
+  eventCounter += 1;
+  return ctx.prisma.event.create({
+    data: {
+      code: `EVT-${eventCounter}`,
+      name: `Event ${eventCounter}`,
+      venue: 'Town Hall, Mumbai',
+      category: 'CONCERT',
+      startsAt: hoursFromNow(24),
+      priceInCents: 50000,
+      seatsAvailable: 50,
+      ...overrides,
+    },
+  });
 }

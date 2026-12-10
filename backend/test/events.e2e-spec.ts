@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { createUser, hoursFromNow, resetDatabase, startTestApp, TestContext, TestUser } from './helpers.js';
+import { createUser, hoursFromNow, resetDatabase, seedEvent, startTestApp, TestContext, TestUser } from './helpers.js';
 
 function eventInput(overrides: Record<string, unknown> = {}) {
   return {
@@ -113,6 +113,37 @@ describe('Events', () => {
         .expect(400);
 
       expect(response.body.message).toEqual(expect.any(String));
+    });
+  });
+
+  describe('GET /api/events', () => {
+    it('lists upcoming events soonest first and hides events that already started', async () => {
+      await seedEvent(ctx, { name: 'Later', startsAt: hoursFromNow(72) });
+      await seedEvent(ctx, { name: 'Already started', startsAt: hoursFromNow(-1) });
+      await seedEvent(ctx, { name: 'Sooner', startsAt: hoursFromNow(2) });
+
+      const response = await api().get('/api/events').set('Authorization', customer.authHeader).expect(200);
+
+      expect(response.body.items.map((event: { name: string }) => event.name)).toEqual(['Sooner', 'Later']);
+      expect(response.body.total).toBe(2);
+    });
+
+    it('returns the requested page and the total count', async () => {
+      for (let hour = 1; hour <= 5; hour++) {
+        await seedEvent(ctx, { name: `Show ${hour}`, startsAt: hoursFromNow(hour) });
+      }
+
+      const response = await api()
+        .get('/api/events?page=2&pageSize=2')
+        .set('Authorization', customer.authHeader)
+        .expect(200);
+
+      expect(response.body).toMatchObject({ total: 5, page: 2, pageSize: 2 });
+      expect(response.body.items.map((event: { name: string }) => event.name)).toEqual(['Show 3', 'Show 4']);
+    });
+
+    it('rejects a page size above 50', async () => {
+      await api().get('/api/events?pageSize=51').set('Authorization', customer.authHeader).expect(400);
     });
   });
 });
