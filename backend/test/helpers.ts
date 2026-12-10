@@ -1,11 +1,18 @@
 import 'reflect-metadata';
 import { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { createApp } from '../src/app.factory.js';
+import type { Role } from '../src/generated/prisma/client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
 export interface TestContext {
   app: INestApplication;
   prisma: PrismaService;
+}
+
+export interface TestUser {
+  id: string;
+  authHeader: string;
 }
 
 export async function startTestApp(): Promise<TestContext> {
@@ -22,4 +29,25 @@ export async function resetDatabase(prisma: PrismaService) {
 
   const tableList = tables.map(({ tablename }) => `"${tablename}"`).join(', ');
   await prisma.$executeRawUnsafe(`TRUNCATE ${tableList} RESTART IDENTITY CASCADE`);
+}
+
+let userCounter = 0;
+
+// Skips the HTTP login so tests that are not about auth stay fast.
+export async function createUser(ctx: TestContext, role: Role = 'USER'): Promise<TestUser> {
+  userCounter += 1;
+  const user = await ctx.prisma.user.create({
+    data: {
+      name: `Test ${role.toLowerCase()} ${userCounter}`,
+      email: `${role.toLowerCase()}${userCounter}@example.com`,
+      passwordHash: 'not-used-in-these-tests',
+      role,
+    },
+  });
+  const token = ctx.app.get(JwtService).sign({ sub: user.id, role });
+  return { id: user.id, authHeader: `Bearer ${token}` };
+}
+
+export function hoursFromNow(hours: number): Date {
+  return new Date(Date.now() + hours * 60 * 60 * 1000);
 }
