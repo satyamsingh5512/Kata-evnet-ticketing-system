@@ -85,11 +85,11 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] A user never sees another user's bookings
 
 ## Slice 10: Cancel a booking
-- [ ] The user who made a booking can cancel it before the event starts, and its tickets return to seats available
-- [ ] A cancelled booking keeps its record with status CANCELLED
-- [ ] Another user cannot cancel the booking
-- [ ] A booking cannot be cancelled twice, including two cancel requests at the same moment
-- [ ] A booking for an event that has started cannot be cancelled
+- [x] The user who made a booking can cancel it before the event starts, and its tickets return to seats available
+- [x] A cancelled booking keeps its record with status CANCELLED
+- [x] Another user cannot cancel the booking
+- [x] A booking cannot be cancelled twice, including two cancel requests at the same moment
+- [x] A booking for an event that has started cannot be cancelled
 
 ## Slice 11: Frontend auth
 - [ ] Visitors can register and log in from forms that show field errors and server errors

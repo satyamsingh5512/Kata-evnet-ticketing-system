@@ -136,3 +136,4 @@ Vitest + React Testing Library with `fetch` mocked at the API client boundary.
 
 ## Escalation log
 - Slice 6: "delete is rejected when the event has confirmed bookings" moved to after slice 7, since the bookings table does not exist until then.
+- Slice 10: the plan assumed Prisma could not filter `updateMany` on a relation. It can: the query log shows one `UPDATE bookings ... WHERE status = 'CONFIRMED' AND EXISTS (SELECT ... FROM events WHERE starts_at > $now)`. Used that instead of raw SQL.

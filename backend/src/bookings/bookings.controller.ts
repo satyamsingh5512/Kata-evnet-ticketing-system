@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { type BookTicketsInput, bookTicketsSchema } from './booking.schemas.js';
@@ -11,6 +11,12 @@ export class BookingsController {
   @Get('bookings/me')
   findMine(@CurrentUser() user: AuthenticatedUser) {
     return this.bookingsService.findForUser(user.id);
+  }
+
+  @Post('bookings/:id/cancel')
+  @HttpCode(200)
+  cancel(@CurrentUser() user: AuthenticatedUser, @Param('id') bookingId: string) {
+    return this.bookingsService.cancel({ userId: user.id, bookingId });
   }
 
   @Post('events/:id/book')

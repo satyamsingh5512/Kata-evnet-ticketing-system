@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { publicEventFields } from '../events/events.service.js';
+import type { BookingStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { type BookableEvent, calculateTotalInCents, findBookingBlocker } from './booking-rules.js';
 
@@ -16,6 +17,11 @@ interface BookingRequest {
   userId: string;
   eventId: string;
   tickets: number;
+}
+
+interface CancellationRequest {
+  userId: string;
+  bookingId: string;
 }
 
 @Injectable()
@@ -55,6 +61,38 @@ export class BookingsService {
       });
     });
   }
+
+  cancel({ userId, bookingId }: CancellationRequest) {
+    return this.prisma.$transaction(async (tx) => {
+      const now = new Date();
+
+      // Same idea as booking: one conditional UPDATE. A second cancel waits on the row lock,
+      // then finds the status is no longer CONFIRMED and updates nothing.
+      const { count } = await tx.booking.updateMany({
+        where: { id: bookingId, userId, status: 'CONFIRMED', event: { startsAt: { gt: now } } },
+        data: { status: 'CANCELLED', cancelledAt: now },
+      });
+
+      if (count === 0) {
+        const booking = await tx.booking.findFirst({ where: { id: bookingId, userId } });
+        throw explainRejectedCancellation(booking);
+      }
+
+      const cancelled = await tx.booking.findUniqueOrThrow({ where: { id: bookingId }, select: publicBookingFields });
+      await tx.event.update({
+        where: { id: cancelled.eventId },
+        data: { seatsAvailable: { increment: cancelled.tickets } },
+      });
+      return cancelled;
+    });
+  }
+}
+
+// Someone else's booking is reported as not found, so ids cannot be probed.
+function explainRejectedCancellation(booking: { status: BookingStatus } | null) {
+  if (!booking) return new NotFoundException('Booking not found');
+  if (booking.status === 'CANCELLED') return new ConflictException('This booking is already cancelled');
+  return new ConflictException('This event has already started, so the booking cannot be cancelled');
 }
 
 function explainRejectedBooking(event: BookableEvent | null, tickets: number, now: Date) {
