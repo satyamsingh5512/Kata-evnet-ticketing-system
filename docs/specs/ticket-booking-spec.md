@@ -92,9 +92,9 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] A booking for an event that has started cannot be cancelled
 
 ## Slice 11: Frontend auth
-- [ ] Visitors can register and log in from forms that show field errors and server errors
-- [ ] Logged-out visitors are sent to the login page when they open a protected page
-- [ ] Users can log out
+- [x] Visitors can register and log in from forms that show field errors and server errors
+- [x] Logged-out visitors are sent to the login page when they open a protected page
+- [x] Users can log out
 
 ## Slice 12: Frontend event dashboard
 - [ ] The home page lists upcoming events with name, venue, category, date, price and seats left
