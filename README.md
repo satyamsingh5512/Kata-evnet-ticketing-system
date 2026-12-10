@@ -57,16 +57,19 @@ Log in with the admin email and password from `backend/.env`, or register a norm
 ### Tests
 
 ```bash
-npm test -w backend          # 95 unit and integration tests; starts its own throwaway Postgres
+npm test -w backend          # 105 unit and integration tests; starts its own throwaway Postgres
 npm test -w frontend         # 44 component tests
 npm run test:cov -w backend  # with coverage (HTML in backend/coverage)
 npm run test:cov -w frontend
 npm run test:e2e             # Playwright; needs the API running with the admin seeded
 npm run lint                 # type-checks both apps
+npm run bench:queries -w backend   # query timings on 200k events (see docs/scaling.md)
+npm run bench:api -w backend       # HTTP load test with and without the cache
 ```
 
-The latest full run is in [`docs/test-report.md`](docs/test-report.md): 141 tests passing.
-Coverage: backend 97.7% statements / 93.4% branches, frontend 93.7% / 90.5%.
+The latest full run is in [`docs/test-report.md`](docs/test-report.md): 151 tests passing
+(105 backend, 44 frontend, 2 end to end).
+Coverage: backend 97.7% statements / 92.5% branches, frontend 93.7% / 90.5%.
 
 ## API
 
@@ -117,11 +120,11 @@ and the integration tests run against real Postgres instead of mocks.
 - **Money** is stored as integer paise (`priceInCents`) so totals never hit floating point rounding.
 
 ### Concurrency
-- **Booking** is one conditional update inside a transaction:
-  `UPDATE events SET seats_available = seats_available - n WHERE id = ? AND seats_available >= n AND starts_at > now()`.
-  Postgres locks the row, so parallel bookings queue and each re-checks the seat count. If no row
-  changed, the event is read once to explain why. The booking total is computed from the price read
-  while that row is still locked.
+- **Booking** is one SQL statement: a CTE whose
+  `UPDATE events SET seats_available = seats_available - n WHERE id = ? AND seats_available >= n AND starts_at > now()`
+  takes the seats and whose `INSERT` records the booking from the updated row. Postgres locks the
+  row, so parallel bookings queue and each re-checks the seat count. If no row changed, the event
+  is read once to explain why. The total uses the price on the locked row.
 - **Cancellation** is the same pattern on the booking (`WHERE owner AND status = 'CONFIRMED' AND
   event not started`), then an atomic increment of the seats. Two simultaneous cancels return seats once.
 - **Delete** locks the event row with `SELECT ... FOR UPDATE` before checking for confirmed
@@ -148,9 +151,25 @@ cannot be probed.
 
 ### What I would add next
 Not built, on purpose (see "Out of scope" in the spec): payments, seat holds with an expiry during
-checkout, refresh tokens, rate limiting on login, and an admin view of past events. For much higher
-traffic: cache the public event list, move hot events' seat counts to a counter that is reconciled
-with Postgres, and put bookings for very popular events behind a queue.
+checkout, refresh tokens, rate limiting on login, and an admin view of past events.
+
+## Scaling
+
+Measured on 200k events and 500k bookings with the two benchmark scripts; full tables and the
+reasoning are in [`docs/scaling.md`](docs/scaling.md).
+
+| Change | Before | After |
+|---|---|---|
+| Trigram index for name search with few matches | 72.1 ms | 4.7 ms |
+| `(category, starts_at)` index, count by category and price | 17.7 ms | 6.8 ms |
+| List cache (seats always read fresh), `GET /api/events` | 95 req/s | 618 req/s |
+| List cache, `search?name=rock` | 31 req/s, p99 2.3 s | 769 req/s, p99 110 ms |
+| Single-statement booking on one hot event | 143 bookings/s | 642 bookings/s |
+
+Also: gzip responses, a public `GET /api/health` for load balancers, and a stateless API that can run
+as several instances. The list cache is per process; `docs/scaling.md` lists what would come next
+(shared cache, approximate counts, keyset pagination, read replicas, a booking queue) and when each
+would be worth it.
 
 ## My AI Usage
 

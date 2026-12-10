@@ -137,3 +137,4 @@ Vitest + React Testing Library with `fetch` mocked at the API client boundary.
 ## Escalation log
 - Slice 6: "delete is rejected when the event has confirmed bookings" moved to after slice 7, since the bookings table does not exist until then.
 - Slice 10: the plan assumed Prisma could not filter `updateMany` on a relation. It can: the query log shows one `UPDATE bookings ... WHERE status = 'CONFIRMED' AND EXISTS (SELECT ... FROM events WHERE starts_at > $now)`. Used that instead of raw SQL.
+- Scaling pass (after slice 15): added after measuring on 200k events, see `docs/scaling.md`. Trigram and category indexes; a per-process list cache that never caches seat counts; booking moved from Prisma `$transaction` + `updateMany` to one CTE statement because the hot-event benchmark showed the row lock held across three round trips; gzip; `GET /api/health`.
