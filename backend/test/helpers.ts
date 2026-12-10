@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { createApp } from '../src/app.factory.js';
+import { EventListCache } from '../src/events/event-list-cache.js';
 import type { Prisma, Role } from '../src/generated/prisma/client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
@@ -29,6 +30,12 @@ export async function resetDatabase(prisma: PrismaService) {
 
   const tableList = tables.map(({ tablename }) => `"${tablename}"`).join(', ');
   await prisma.$executeRawUnsafe(`TRUNCATE ${tableList} RESTART IDENTITY CASCADE`);
+}
+
+// Tests seed rows straight into the database, which the list cache cannot see.
+export async function resetState(ctx: TestContext) {
+  await resetDatabase(ctx.prisma);
+  ctx.app.get(EventListCache).clear();
 }
 
 let userCounter = 0;

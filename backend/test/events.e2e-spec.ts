@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { createUser, hoursFromNow, resetDatabase, seedEvent, startTestApp, TestContext, TestUser } from './helpers.js';
+import { createUser, hoursFromNow, resetState, seedEvent, startTestApp, TestContext, TestUser } from './helpers.js';
 
 function eventInput(overrides: Record<string, unknown> = {}) {
   return {
@@ -25,7 +25,7 @@ describe('Events', () => {
   });
 
   beforeEach(async () => {
-    await resetDatabase(ctx.prisma);
+    await resetState(ctx);
     admin = await createUser(ctx, 'ADMIN');
     customer = await createUser(ctx, 'USER');
   });

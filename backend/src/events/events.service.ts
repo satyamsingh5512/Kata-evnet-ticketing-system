@@ -2,31 +2,58 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { isRecordNotFound, isUniqueViolation } from '../common/prisma-errors.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { type CachedEvent, type CachedEventPage, EventListCache } from './event-list-cache.js';
 import type { CreateEventInput, EventSearch, UpdateEventInput } from './event.schemas.js';
 import { publicEventFields } from './event.fields.js';
 
 @Injectable()
 export class EventsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly listCache: EventListCache,
+  ) {}
 
   async findUpcoming(search: EventSearch) {
+    const cachedPage = await this.listCache.getOrLoad(JSON.stringify(search), () => this.queryPage(search));
+    const items = await this.withCurrentSeats(cachedPage.items);
+    return { items, total: cachedPage.total, page: search.page, pageSize: search.pageSize };
+  }
+
+  private async queryPage(search: EventSearch): Promise<CachedEventPage> {
     const where = buildSearchFilter(search, new Date());
+    const { seatsAvailable: _seatsAreReadFresh, ...cachedFields } = publicEventFields;
     const [items, total] = await this.prisma.$transaction([
       this.prisma.event.findMany({
         where,
-        select: publicEventFields,
+        select: cachedFields,
         orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
         skip: (search.page - 1) * search.pageSize,
         take: search.pageSize,
       }),
       this.prisma.event.count({ where }),
     ]);
-    return { items, total, page: search.page, pageSize: search.pageSize };
+    return { items, total };
+  }
+
+  // A primary-key lookup for at most one page of ids. It keeps seat counts exact and drops
+  // events that were deleted or have started since the page was cached.
+  private async withCurrentSeats(items: CachedEvent[]) {
+    if (items.length === 0) return [];
+    const current = await this.prisma.event.findMany({
+      where: { id: { in: items.map((event) => event.id) }, startsAt: { gt: new Date() } },
+      select: { id: true, seatsAvailable: true },
+    });
+    const seatsById = new Map(current.map((event) => [event.id, event.seatsAvailable]));
+    return items
+      .filter((event) => seatsById.has(event.id))
+      .map((event) => ({ ...event, seatsAvailable: seatsById.get(event.id)! }));
   }
 
   async create(input: CreateEventInput) {
     try {
-      return await this.prisma.event.create({ data: input, select: publicEventFields });
+      const created = await this.prisma.event.create({ data: input, select: publicEventFields });
+      this.listCache.clear();
+      return created;
     } catch (error) {
       throw translateWriteError(error, input.code);
     }
@@ -34,7 +61,9 @@ export class EventsService {
 
   async update(id: string, input: UpdateEventInput) {
     try {
-      return await this.prisma.event.update({ where: { id }, data: input, select: publicEventFields });
+      const updated = await this.prisma.event.update({ where: { id }, data: input, select: publicEventFields });
+      this.listCache.clear();
+      return updated;
     } catch (error) {
       throw translateWriteError(error, input.code);
     }
@@ -53,8 +82,8 @@ export class EventsService {
     }
   }
 
-  remove(id: string): Promise<void> {
-    return this.prisma.$transaction(async (tx) => {
+  async remove(id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
       // Lock the event row first. Bookings take seats by updating this same row, so no new
       // booking can slip in between the check below and the delete.
       const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM events WHERE id = ${id} FOR UPDATE`;
@@ -68,6 +97,9 @@ export class EventsService {
       await tx.booking.deleteMany({ where: { eventId: id } });
       await tx.event.delete({ where: { id } });
     });
+    // Cleared after commit; clearing inside the transaction would let a concurrent request
+    // re-cache the event before the delete is visible.
+    this.listCache.clear();
   }
 }
 

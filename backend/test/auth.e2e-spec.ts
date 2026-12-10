@@ -1,6 +1,6 @@
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
-import { resetDatabase, startTestApp, TestContext } from './helpers.js';
+import { resetState, startTestApp, TestContext } from './helpers.js';
 
 const validUser = { name: 'Asha Rao', email: 'asha@example.com', password: 'correct-horse' };
 
@@ -13,7 +13,7 @@ describe('Auth', () => {
   });
 
   beforeEach(async () => {
-    await resetDatabase(ctx.prisma);
+    await resetState(ctx);
   });
 
   afterAll(async () => {

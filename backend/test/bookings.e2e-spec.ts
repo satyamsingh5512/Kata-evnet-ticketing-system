@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { createUser, hoursFromNow, resetDatabase, seedEvent, startTestApp, TestContext, TestUser } from './helpers.js';
+import { createUser, hoursFromNow, resetState, seedEvent, startTestApp, TestContext, TestUser } from './helpers.js';
 
 describe('Bookings', () => {
   let ctx: TestContext;
@@ -17,7 +17,7 @@ describe('Bookings', () => {
   });
 
   beforeEach(async () => {
-    await resetDatabase(ctx.prisma);
+    await resetState(ctx);
     customer = await createUser(ctx, 'USER');
   });
 
