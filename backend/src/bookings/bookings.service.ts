@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { publicEventFields } from '../events/events.service.js';
+import { publicEventFields } from '../events/event.fields.js';
 import type { BookingStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { type BookableEvent, calculateTotalInCents, findBookingBlocker } from './booking-rules.js';

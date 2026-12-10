@@ -3,17 +3,7 @@ import { isRecordNotFound, isUniqueViolation } from '../common/prisma-errors.js'
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateEventInput, EventSearch, UpdateEventInput } from './event.schemas.js';
-
-export const publicEventFields = {
-  id: true,
-  code: true,
-  name: true,
-  venue: true,
-  category: true,
-  startsAt: true,
-  priceInCents: true,
-  seatsAvailable: true,
-} as const;
+import { publicEventFields } from './event.fields.js';
 
 @Injectable()
 export class EventsService {
