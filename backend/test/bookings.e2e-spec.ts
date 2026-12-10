@@ -133,4 +133,52 @@ describe('Bookings', () => {
       expect((booked._sum.tickets ?? 0) + remaining).toBe(20);
     });
   });
+
+  describe('GET /api/bookings/me', () => {
+    it('lists the user’s bookings newest first with the event details', async () => {
+      const concert = await seedEvent(ctx, { name: 'Concert' });
+      const play = await seedEvent(ctx, { name: 'Play' });
+      await ctx.prisma.booking.create({
+        data: { userId: customer.id, eventId: concert.id, tickets: 1, totalInCents: 500, bookedAt: hoursFromNow(-2) },
+      });
+      await ctx.prisma.booking.create({
+        data: { userId: customer.id, eventId: play.id, tickets: 2, totalInCents: 900, bookedAt: hoursFromNow(-1) },
+      });
+
+      const response = await api().get('/api/bookings/me').set('Authorization', customer.authHeader).expect(200);
+
+      expect(response.body).toHaveLength(2);
+      expect(response.body[0]).toEqual({
+        id: expect.any(String),
+        eventId: play.id,
+        tickets: 2,
+        totalInCents: 900,
+        status: 'CONFIRMED',
+        bookedAt: expect.any(String),
+        event: {
+          id: play.id,
+          code: play.code,
+          name: 'Play',
+          venue: play.venue,
+          category: play.category,
+          startsAt: play.startsAt.toISOString(),
+          priceInCents: play.priceInCents,
+          seatsAvailable: play.seatsAvailable,
+        },
+      });
+      expect(response.body[1].event.name).toBe('Concert');
+    });
+
+    it('never includes another user’s bookings', async () => {
+      const someoneElse = await createUser(ctx, 'USER');
+      const event = await seedEvent(ctx);
+      await ctx.prisma.booking.create({
+        data: { userId: someoneElse.id, eventId: event.id, tickets: 1, totalInCents: 500 },
+      });
+
+      const response = await api().get('/api/bookings/me').set('Authorization', customer.authHeader).expect(200);
+
+      expect(response.body).toEqual([]);
+    });
+  });
 });
