@@ -315,6 +315,29 @@ describe('Events', () => {
       expect(await ctx.prisma.event.count()).toBe(0);
     });
 
+    it('rejects deleting an event that has confirmed bookings', async () => {
+      const event = await seedEvent(ctx);
+      await ctx.prisma.booking.create({
+        data: { userId: customer.id, eventId: event.id, tickets: 2, totalInCents: 1000 },
+      });
+
+      const response = await api().delete(`/api/events/${event.id}`).set('Authorization', admin.authHeader).expect(409);
+
+      expect(response.body.message).toBe('This event has confirmed bookings and cannot be deleted');
+      expect(await ctx.prisma.event.count()).toBe(1);
+    });
+
+    it('deletes an event whose bookings were all cancelled', async () => {
+      const event = await seedEvent(ctx);
+      await ctx.prisma.booking.create({
+        data: { userId: customer.id, eventId: event.id, tickets: 2, totalInCents: 1000, status: 'CANCELLED' },
+      });
+
+      await api().delete(`/api/events/${event.id}`).set('Authorization', admin.authHeader).expect(204);
+
+      expect(await ctx.prisma.event.count()).toBe(0);
+    });
+
     it('does not let a normal user delete an event', async () => {
       const event = await seedEvent(ctx);
 
