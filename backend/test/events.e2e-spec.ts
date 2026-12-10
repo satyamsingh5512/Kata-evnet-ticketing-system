@@ -355,6 +355,58 @@ describe('Events', () => {
     });
   });
 
+  describe('event list caching', () => {
+    const listNames = async () => {
+      const response = await api().get('/api/events').set('Authorization', customer.authHeader).expect(200);
+      return response.body.items.map((event: { name: string }) => event.name);
+    };
+
+    it('serves a repeated list from cache, so rows written behind the API appear only after an admin change', async () => {
+      await seedEvent(ctx, { name: 'First', startsAt: hoursFromNow(1) });
+      expect(await listNames()).toEqual(['First']);
+
+      // Written straight to the database, as another API instance would.
+      await seedEvent(ctx, { name: 'Second', startsAt: hoursFromNow(2) });
+      expect(await listNames()).toEqual(['First']);
+
+      await api()
+        .post('/api/events')
+        .set('Authorization', admin.authHeader)
+        .send(eventInput({ code: 'THIRD-1', name: 'Third', startsAt: hoursFromNow(3).toISOString() }))
+        .expect(201);
+      expect(await listNames()).toEqual(['First', 'Second', 'Third']);
+    });
+
+    it('always shows the current seats, even on a cached page', async () => {
+      const event = await seedEvent(ctx, { seatsAvailable: 10 });
+      await listNames();
+
+      await api().post(`/api/events/${event.id}/book`).set('Authorization', customer.authHeader).send({ tickets: 3 }).expect(201);
+
+      const response = await api().get('/api/events').set('Authorization', customer.authHeader).expect(200);
+      expect(response.body.items[0].seatsAvailable).toBe(7);
+    });
+
+    it('drops an event deleted elsewhere from a cached page', async () => {
+      await seedEvent(ctx, { name: 'Stays', startsAt: hoursFromNow(1) });
+      const removed = await seedEvent(ctx, { name: 'Removed', startsAt: hoursFromNow(2) });
+      expect(await listNames()).toEqual(['Stays', 'Removed']);
+
+      await ctx.prisma.event.delete({ where: { id: removed.id } });
+
+      expect(await listNames()).toEqual(['Stays']);
+    });
+
+    it('shows an admin edit on the next request', async () => {
+      const event = await seedEvent(ctx, { name: 'Before' });
+      expect(await listNames()).toEqual(['Before']);
+
+      await api().put(`/api/events/${event.id}`).set('Authorization', admin.authHeader).send({ name: 'After' }).expect(200);
+
+      expect(await listNames()).toEqual(['After']);
+    });
+  });
+
   describe('POST /api/events/:id/add-seats', () => {
     const addSeats = (eventId: string, body: object, user = admin) =>
       api().post(`/api/events/${eventId}/add-seats`).set('Authorization', user.authHeader).send(body);
