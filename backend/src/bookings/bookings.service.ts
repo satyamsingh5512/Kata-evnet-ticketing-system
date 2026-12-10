@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { publicEventFields } from '../events/events.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { type BookableEvent, calculateTotalInCents, findBookingBlocker } from './booking-rules.js';
 
@@ -20,6 +21,14 @@ interface BookingRequest {
 @Injectable()
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  findForUser(userId: string) {
+    return this.prisma.booking.findMany({
+      where: { userId },
+      orderBy: { bookedAt: 'desc' },
+      select: { ...publicBookingFields, event: { select: publicEventFields } },
+    });
+  }
 
   book({ userId, eventId, tickets }: BookingRequest) {
     return this.prisma.$transaction(async (tx) => {

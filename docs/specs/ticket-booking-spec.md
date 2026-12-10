@@ -81,8 +81,8 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Adding seats to an unknown event returns not found
 
 ## Slice 9: My bookings
-- [ ] A user sees their own bookings with the event details, newest first
-- [ ] A user never sees another user's bookings
+- [x] A user sees their own bookings with the event details, newest first
+- [x] A user never sees another user's bookings
 
 ## Slice 10: Cancel a booking
 - [ ] The user who made a booking can cancel it before the event starts, and its tickets return to seats available
