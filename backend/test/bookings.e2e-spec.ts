@@ -181,4 +181,92 @@ describe('Bookings', () => {
       expect(response.body).toEqual([]);
     });
   });
+
+  describe('POST /api/bookings/:id/cancel', () => {
+    const cancel = (bookingId: string, user = customer) =>
+      api().post(`/api/bookings/${bookingId}/cancel`).set('Authorization', user.authHeader);
+
+    async function bookedEvent(options: { seatsAvailable: number; tickets: number; startsAt?: Date }) {
+      const event = await seedEvent(ctx, {
+        seatsAvailable: options.seatsAvailable,
+        startsAt: options.startsAt ?? hoursFromNow(24),
+      });
+      const booking = await ctx.prisma.booking.create({
+        data: { userId: customer.id, eventId: event.id, tickets: options.tickets, totalInCents: 1000 },
+      });
+      return { event, booking };
+    }
+
+    it('cancels the booking and returns its tickets to the event', async () => {
+      const { event, booking } = await bookedEvent({ seatsAvailable: 8, tickets: 2 });
+
+      const response = await cancel(booking.id).expect(200);
+
+      expect(response.body).toMatchObject({ id: booking.id, status: 'CANCELLED', tickets: 2 });
+      expect(await seatsLeft(event.id)).toBe(10);
+    });
+
+    it('keeps the cancelled booking on record', async () => {
+      const { booking } = await bookedEvent({ seatsAvailable: 8, tickets: 2 });
+
+      await cancel(booking.id).expect(200);
+
+      const stored = await ctx.prisma.booking.findUniqueOrThrow({ where: { id: booking.id } });
+      expect(stored.status).toBe('CANCELLED');
+      expect(stored.cancelledAt).toBeInstanceOf(Date);
+    });
+
+    it('does not let another user cancel the booking', async () => {
+      const { event, booking } = await bookedEvent({ seatsAvailable: 8, tickets: 2 });
+      const someoneElse = await createUser(ctx, 'USER');
+
+      const response = await cancel(booking.id, someoneElse).expect(404);
+
+      expect(response.body.message).toBe('Booking not found');
+      expect(await seatsLeft(event.id)).toBe(8);
+    });
+
+    it('does not let an admin cancel someone else’s booking', async () => {
+      const { booking } = await bookedEvent({ seatsAvailable: 8, tickets: 2 });
+      const admin = await createUser(ctx, 'ADMIN');
+
+      const response = await cancel(booking.id, admin).expect(404);
+
+      expect(response.body.message).toBe('Booking not found');
+    });
+
+    it('rejects cancelling the same booking twice', async () => {
+      const { event, booking } = await bookedEvent({ seatsAvailable: 8, tickets: 2 });
+      await cancel(booking.id).expect(200);
+
+      const response = await cancel(booking.id).expect(409);
+
+      expect(response.body.message).toBe('This booking is already cancelled');
+      expect(await seatsLeft(event.id)).toBe(10);
+    });
+
+    it('returns the seats only once when two cancel requests arrive together', async () => {
+      const { event, booking } = await bookedEvent({ seatsAvailable: 8, tickets: 2 });
+
+      const responses = await Promise.all([cancel(booking.id), cancel(booking.id), cancel(booking.id)]);
+
+      expect(responses.map((response) => response.status).sort()).toEqual([200, 409, 409]);
+      expect(await seatsLeft(event.id)).toBe(10);
+    });
+
+    it('rejects cancelling a booking for an event that has started', async () => {
+      const { event, booking } = await bookedEvent({ seatsAvailable: 8, tickets: 2, startsAt: hoursFromNow(-1) });
+
+      const response = await cancel(booking.id).expect(409);
+
+      expect(response.body.message).toBe('This event has already started, so the booking cannot be cancelled');
+      expect(await seatsLeft(event.id)).toBe(8);
+    });
+
+    it('returns not found for an unknown booking', async () => {
+      const response = await cancel('00000000-0000-0000-0000-000000000000').expect(404);
+
+      expect(response.body.message).toBe('Booking not found');
+    });
+  });
 });
