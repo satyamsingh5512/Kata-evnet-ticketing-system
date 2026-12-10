@@ -13,6 +13,8 @@ export function startApi(extraEnv = {}) {
       DATABASE_URL: BENCH_DATABASE_URL,
       JWT_SECRET: BENCH_JWT_SECRET,
       PORT: String(BENCH_PORT),
+      // The benchmark logs in hundreds of times from one address on purpose.
+      AUTH_RATE_LIMIT_PER_MINUTE: '1000000',
       ...extraEnv,
     },
     stdio: ['ignore', 'pipe', 'inherit'],
