@@ -1,7 +1,8 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { isUniqueViolation } from '../common/prisma-errors.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { CreateEventInput } from './event.schemas.js';
+import type { CreateEventInput, EventSearch } from './event.schemas.js';
 
 export const publicEventFields = {
   id: true,
@@ -17,6 +18,21 @@ export const publicEventFields = {
 @Injectable()
 export class EventsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findUpcoming(search: EventSearch) {
+    const where: Prisma.EventWhereInput = { startsAt: { gt: new Date() } };
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.event.findMany({
+        where,
+        select: publicEventFields,
+        orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+        skip: (search.page - 1) * search.pageSize,
+        take: search.pageSize,
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+    return { items, total, page: search.page, pageSize: search.pageSize };
+  }
 
   async create(input: CreateEventInput) {
     try {

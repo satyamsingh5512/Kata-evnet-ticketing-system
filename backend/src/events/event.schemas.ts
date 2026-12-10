@@ -25,3 +25,10 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+export const eventSearchSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50, 'can be at most 50').default(20),
+});
+
+export type EventSearch = z.infer<typeof eventSearchSchema>;

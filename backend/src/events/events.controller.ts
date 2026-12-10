@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { AdminOnly } from '../auth/admin.guard.js';
-import { type CreateEventInput, createEventSchema } from './event.schemas.js';
+import { type CreateEventInput, createEventSchema, type EventSearch, eventSearchSchema } from './event.schemas.js';
 import { EventsService } from './events.service.js';
 
 @Controller('events')
@@ -8,8 +8,8 @@ export class EventsController {
   constructor(private readonly eventsService: EventsService) {}
 
   @Get()
-  findUpcoming() {
-    return { items: [], total: 0, page: 1, pageSize: 20 };
+  findUpcoming(@Query({ schema: eventSearchSchema }) search: EventSearch) {
+    return this.eventsService.findUpcoming(search);
   }
 
   @Post()

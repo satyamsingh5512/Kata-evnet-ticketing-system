@@ -46,9 +46,9 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Two admins creating the same code at the same moment produce exactly one event
 
 ## Slice 4: Browse upcoming events
-- [ ] A logged-in user sees upcoming events sorted by start time, soonest first
-- [ ] Events that have already started are not listed
-- [ ] Results are paginated and report the total count
+- [x] A logged-in user sees upcoming events sorted by start time, soonest first
+- [x] Events that have already started are not listed
+- [x] Results are paginated and report the total count
 
 ## Slice 5: Search events
 - [ ] Users can search by part of the name, ignoring case
