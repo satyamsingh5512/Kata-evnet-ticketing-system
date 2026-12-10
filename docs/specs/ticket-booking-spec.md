@@ -57,13 +57,13 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] An invalid filter (unknown category, min price above max price, from date after to date) is rejected
 
 ## Slice 6: Admin updates and deletes an event
-- [ ] An admin can update an event's code, name, venue, category, start time and price
-- [ ] Updating an event to a code another event already uses is rejected with a clear error
-- [ ] Keeping an event's own code during an update is allowed
-- [ ] An admin can delete an event that has no confirmed bookings
-- [ ] Deleting an event with confirmed bookings is rejected
-- [ ] Normal users cannot update or delete events
-- [ ] Updating or deleting an unknown event returns not found
+- [x] An admin can update an event's code, name, venue, category, start time and price
+- [x] Updating an event to a code another event already uses is rejected with a clear error
+- [x] Keeping an event's own code during an update is allowed
+- [x] An admin can delete an event that has no confirmed bookings
+- [ ] Deleting an event with confirmed bookings is rejected (needs bookings, done after slice 7)
+- [x] Normal users cannot update or delete events
+- [x] Updating or deleting an unknown event returns not found
 
 ## Slice 7: Book tickets
 - [ ] A user can book tickets for an upcoming event and seats available drop by that number

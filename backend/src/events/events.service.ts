@@ -1,8 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
-import { isUniqueViolation } from '../common/prisma-errors.js';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { isRecordNotFound, isUniqueViolation } from '../common/prisma-errors.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { CreateEventInput, EventSearch } from './event.schemas.js';
+import type { CreateEventInput, EventSearch, UpdateEventInput } from './event.schemas.js';
 
 export const publicEventFields = {
   id: true,
@@ -38,10 +38,31 @@ export class EventsService {
     try {
       return await this.prisma.event.create({ data: input, select: publicEventFields });
     } catch (error) {
-      if (isUniqueViolation(error)) throw new ConflictException(`Event code ${input.code} is already in use`);
-      throw error;
+      throw translateWriteError(error, input.code);
     }
   }
+
+  async update(id: string, input: UpdateEventInput) {
+    try {
+      return await this.prisma.event.update({ where: { id }, data: input, select: publicEventFields });
+    } catch (error) {
+      throw translateWriteError(error, input.code);
+    }
+  }
+
+  async remove(id: string): Promise<void> {
+    try {
+      await this.prisma.event.delete({ where: { id } });
+    } catch (error) {
+      throw translateWriteError(error);
+    }
+  }
+}
+
+function translateWriteError(error: unknown, code?: string): unknown {
+  if (isUniqueViolation(error)) return new ConflictException(`Event code ${code} is already in use`);
+  if (isRecordNotFound(error)) return new NotFoundException('Event not found');
+  return error;
 }
 
 // Every filter is optional; unset ones become `undefined`, which Prisma ignores.

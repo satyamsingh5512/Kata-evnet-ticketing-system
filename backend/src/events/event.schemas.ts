@@ -26,6 +26,11 @@ export const createEventSchema = z.object({
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
+// Seats are left out on purpose: they change only through bookings, cancellations and add-seats.
+export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true }).partial().strict();
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
 const optionalDate = z.iso
   .datetime({ offset: true, message: 'must be an ISO date and time' })
   .transform((value) => new Date(value))

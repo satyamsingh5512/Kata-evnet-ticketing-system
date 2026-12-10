@@ -135,4 +135,4 @@ Vitest + React Testing Library with `fetch` mocked at the API client boundary.
 - Coverage report from `npm run test:cov -w backend`.
 
 ## Escalation log
-(empty)
+- Slice 6: "delete is rejected when the event has confirmed bookings" moved to after slice 7, since the bookings table does not exist until then.
