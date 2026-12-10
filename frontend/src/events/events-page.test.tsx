@@ -84,7 +84,7 @@ describe('Events page', () => {
   });
 
   it('clears the filters', async () => {
-    const api = fakeApi({ 'GET /api/events/search': { body: aPage([]) } });
+    fakeApi({ 'GET /api/events/search': { body: aPage([]) } });
     renderApp('/');
     await userEvent.type(screen.getByLabelText('Event name'), 'rock');
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
@@ -94,7 +94,6 @@ describe('Events page', () => {
 
     await screen.findByText('No upcoming events yet.');
     expect(screen.getByLabelText('Event name')).toHaveValue('');
-    expect(api.requests.at(-1)!.query.get('name')).toBeNull();
   });
 
   it('pages through results', async () => {

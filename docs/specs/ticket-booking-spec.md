@@ -97,9 +97,9 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Users can log out
 
 ## Slice 12: Frontend event dashboard
-- [ ] The home page lists upcoming events with name, venue, category, date, price and seats left
-- [ ] Users can search by name and filter by category, venue, dates and price
-- [ ] The page has loading, empty and error states
+- [x] The home page lists upcoming events with name, venue, category, date, price and seats left
+- [x] Users can search by name and filter by category, venue, dates and price
+- [x] The page has loading, empty and error states
 
 ## Slice 13: Frontend booking
 - [ ] Each event has a Book button that lets the user choose a ticket count and shows the total before confirming
