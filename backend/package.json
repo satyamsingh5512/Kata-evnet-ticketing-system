@@ -10,6 +10,7 @@
     "db": "node scripts/dev-db.js",
     "db:migrate": "prisma migrate deploy",
     "seed": "prisma db seed",
+    "seed:demo": "node --env-file-if-exists=.env prisma/seed-demo.js",
     "pretest": "prisma generate",
     "test": "vitest run",
     "test:watch": "vitest",
