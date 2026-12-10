@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.env
+*.local
+backend/src/generated/
+backend/.pgdata/
+backend/.pgdata-test/
+.DS_Store

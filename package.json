@@ -1,0 +1,21 @@
+{
+  "name": "event-ticket-booking",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "test": "npm test -w backend && npm test -w frontend",
+    "lint": "npm run lint -w backend && npm run lint -w frontend"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "allowScripts": {
+    "@embedded-postgres/linux-x64@18.7.0-beta.19": true,
+    "@prisma/engines@7.10.1": true,
+    "@swc/core@1.16.30": true,
+    "prisma@7.10.1": true
+  }
+}
