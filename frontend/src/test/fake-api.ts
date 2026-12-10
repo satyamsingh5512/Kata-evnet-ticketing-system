@@ -59,5 +59,5 @@ export function anEvent(overrides: Partial<import('../api/types').TicketedEvent>
 }
 
 export function aPage<T>(items: T[]) {
-  return { items, total: items.length, page: 1, pageSize: 20 };
+  return { items, total: items.length, isTotalCapped: false, page: 1, pageSize: 20 };
 }

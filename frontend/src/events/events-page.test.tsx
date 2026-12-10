@@ -117,4 +117,24 @@ describe('Events page', () => {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
     expect(api.requests.at(-1)!.query.get('page')).toBe('2');
   });
+
+  it('keeps Next enabled when the server capped the total', async () => {
+    fakeApi({
+      'GET /api/events/search': (request) => ({
+        body: {
+          items: [anEvent({ name: `Show on page ${request.query.get('page') ?? '1'}` })],
+          total: 1000,
+          isTotalCapped: true,
+          page: Number(request.query.get('page') ?? 1),
+          pageSize: 500,
+        },
+      }),
+    });
+    renderApp('/');
+    await screen.findByRole('article', { name: 'Show on page 1' });
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+
+    expect(await screen.findByText('Page 2 of 2+')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled();
+  });
 });

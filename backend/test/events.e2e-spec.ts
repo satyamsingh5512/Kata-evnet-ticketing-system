@@ -138,8 +138,28 @@ describe('Events', () => {
         .set('Authorization', customer.authHeader)
         .expect(200);
 
-      expect(response.body).toMatchObject({ total: 5, page: 2, pageSize: 2 });
+      expect(response.body).toMatchObject({ total: 5, isTotalCapped: false, page: 2, pageSize: 2 });
       expect(response.body.items.map((event: { name: string }) => event.name)).toEqual(['Show 3', 'Show 4']);
+    });
+
+    it('stops counting at 1,000 and says the total is capped', async () => {
+      const start = hoursFromNow(1).getTime();
+      await ctx.prisma.event.createMany({
+        data: Array.from({ length: 1001 }, (_, index) => ({
+          code: `BULK-${index}`,
+          name: `Bulk ${index}`,
+          venue: 'Hall',
+          category: 'CONCERT' as const,
+          startsAt: new Date(start + index * 60_000),
+          priceInCents: 100,
+          seatsAvailable: 10,
+        })),
+      });
+
+      const response = await api().get('/api/events').set('Authorization', customer.authHeader).expect(200);
+
+      expect(response.body).toMatchObject({ total: 1000, isTotalCapped: true });
+      expect(response.body.items).toHaveLength(20);
     });
 
     it('rejects a page size above 50', async () => {
