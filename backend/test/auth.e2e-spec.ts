@@ -1,3 +1,4 @@
+import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 import { resetDatabase, startTestApp, TestContext } from './helpers.js';
 
@@ -77,6 +78,76 @@ describe('Auth', () => {
       const stored = await ctx.prisma.user.findUniqueOrThrow({ where: { email: validUser.email } });
       expect(stored.passwordHash).not.toContain(validUser.password);
       expect(stored.passwordHash).toMatch(/^\$2[aby]\$/);
+    });
+  });
+
+  describe('POST /api/auth/login', () => {
+    beforeEach(async () => {
+      await api().post('/api/auth/register').send(validUser).expect(201);
+    });
+
+    it('returns an access token and the user profile', async () => {
+      const response = await api()
+        .post('/api/auth/login')
+        .send({ email: validUser.email, password: validUser.password })
+        .expect(200);
+
+      expect(response.body).toEqual({
+        accessToken: expect.any(String),
+        user: { id: expect.any(String), name: 'Asha Rao', email: 'asha@example.com', role: 'USER' },
+      });
+    });
+
+    it('accepts the email in any case', async () => {
+      await api()
+        .post('/api/auth/login')
+        .send({ email: 'Asha@Example.COM', password: validUser.password })
+        .expect(200);
+    });
+
+    it('gives the same error for a wrong password and an unknown email', async () => {
+      const wrongPassword = await api()
+        .post('/api/auth/login')
+        .send({ email: validUser.email, password: 'wrong-password' })
+        .expect(401);
+      const unknownEmail = await api()
+        .post('/api/auth/login')
+        .send({ email: 'nobody@example.com', password: validUser.password })
+        .expect(401);
+
+      expect(wrongPassword.body.message).toBe('Invalid email or password');
+      expect(unknownEmail.body.message).toBe('Invalid email or password');
+    });
+  });
+
+  describe('protected endpoints', () => {
+    it('reject requests without a token', async () => {
+      await api().get('/api/events').expect(401);
+    });
+
+    it('reject a token signed with another secret', async () => {
+      const forged = new JwtService({ secret: 'not-the-real-secret' }).sign({ sub: 'someone', role: 'ADMIN' });
+
+      await api().get('/api/events').set('Authorization', `Bearer ${forged}`).expect(401);
+    });
+
+    it('reject an expired token', async () => {
+      const expired = new JwtService({ secret: process.env.JWT_SECRET }).sign(
+        { sub: 'someone', role: 'USER' },
+        { expiresIn: -10 },
+      );
+
+      await api().get('/api/events').set('Authorization', `Bearer ${expired}`).expect(401);
+    });
+
+    it('accept the token returned by login', async () => {
+      await api().post('/api/auth/register').send(validUser).expect(201);
+      const login = await api()
+        .post('/api/auth/login')
+        .send({ email: validUser.email, password: validUser.password })
+        .expect(200);
+
+      await api().get('/api/events').set('Authorization', `Bearer ${login.body.accessToken}`).expect(200);
     });
   });
 });
