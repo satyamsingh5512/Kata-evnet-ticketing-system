@@ -57,8 +57,8 @@ Log in with the admin email and password from `backend/.env`, or register a norm
 ### Tests
 
 ```bash
-npm test -w backend          # 105 unit and integration tests; starts its own throwaway Postgres
-npm test -w frontend         # 44 component tests
+npm test -w backend          # 116 unit and integration tests; starts its own throwaway Postgres
+npm test -w frontend         # 47 component tests
 npm run test:cov -w backend  # with coverage (HTML in backend/coverage)
 npm run test:cov -w frontend
 npm run test:e2e             # Playwright; needs the API running with the admin seeded
@@ -67,9 +67,9 @@ npm run bench:queries -w backend   # query timings on 200k events (see docs/scal
 npm run bench:api -w backend       # HTTP load test with and without the cache
 ```
 
-The latest full run is in [`docs/test-report.md`](docs/test-report.md): 151 tests passing
-(105 backend, 44 frontend, 2 end to end).
-Coverage: backend 97.7% statements / 92.5% branches, frontend 93.7% / 90.5%.
+The latest full run is in [`docs/test-report.md`](docs/test-report.md): 165 tests passing
+(116 backend, 47 frontend, 2 end to end).
+Coverage: backend 98.0% statements / 92.4% branches, frontend 93.7% / 90.2%.
 
 ## API
 
@@ -78,8 +78,8 @@ All routes are under `/api`. Everything except register and login needs `Authori
 | Method | Path | Who | Notes |
 |---|---|---|---|
 | POST | `/auth/register` | anyone | `{ name, email, password }`. Always creates a USER. |
-| POST | `/auth/login` | anyone | Returns `{ accessToken, user }`. Token lasts 1 day. |
-| GET | `/events` | logged in | Upcoming events, soonest first. `?page&pageSize` (max 50). |
+| POST | `/auth/login` | anyone | Returns `{ accessToken, user }`. Token lasts 1 day. 10 attempts per minute per client. |
+| GET | `/events` | logged in | Upcoming events, soonest first. `?page&pageSize` (max 50). Totals above 1,000 come back as 1000 with `isTotalCapped: true`. |
 | GET | `/events/search` | logged in | Same plus `name`, `venue`, `category`, `from`, `to`, `minPriceInCents`, `maxPriceInCents`. |
 | POST | `/events` | admin | `{ code, name, venue, category, startsAt, priceInCents, seatsAvailable }` |
 | PUT | `/events/:id` | admin | Any of the above except `seatsAvailable`. |
@@ -151,25 +151,26 @@ cannot be probed.
 
 ### What I would add next
 Not built, on purpose (see "Out of scope" in the spec): payments, seat holds with an expiry during
-checkout, refresh tokens, rate limiting on login, and an admin view of past events.
+checkout, refresh tokens, and an admin view of past events.
 
-## Scaling
+## Scaling and performance
 
-Measured on 200k events and 500k bookings with the two benchmark scripts; full tables and the
-reasoning are in [`docs/scaling.md`](docs/scaling.md).
+Every change was measured on 200k events and 500k bookings, and kept only if the numbers improved.
+Full tables, the reasoning and what comes next are in [`docs/scaling.md`](docs/scaling.md).
 
-| Change | Before | After |
-|---|---|---|
-| Trigram index for name search with few matches | 72.1 ms | 4.7 ms |
-| `(category, starts_at)` index, count by category and price | 17.7 ms | 6.8 ms |
-| List cache (seats always read fresh), `GET /api/events` | 95 req/s | 618 req/s |
-| List cache, `search?name=rock` | 31 req/s, p99 2.3 s | 769 req/s, p99 110 ms |
-| Single-statement booking on one hot event | 143 bookings/s | 642 bookings/s |
+| Measure (one API process) | Start | Now |
+|---|---:|---:|
+| `GET /api/events`, 50 connections | 95 req/s, p99 693 ms | 1,152 req/s, p99 67 ms |
+| `search?name=rock`, 50 connections | 31 req/s, p99 2.3 s | 1,360 req/s, p99 52 ms |
+| Booking on one hot event | 143 bookings/s | 872 bookings/s, seat counts exact |
+| Listing while 10 clients log in | 37 req/s, p99 955 ms | 579 req/s, p99 64 ms |
+| Paging a search, pages 2 to 10 | 131 ms per page | 10.7 ms per page |
 
-Also: gzip responses, a public `GET /api/health` for load balancers, and a stateless API that can run
-as several instances. The list cache is per process; `docs/scaling.md` lists what would come next
-(shared cache, approximate counts, keyset pagination, read replicas, a booking queue) and when each
-would be worth it.
+How: trigram GIN and composite indexes for search; a list cache that never caches seat counts;
+booking as one SQL statement so a hot event's row lock is short; one count per search shared across
+pages and capped at 1,000 ("1,000+"); scrypt password hashing on the thread pool instead of bcrypt on
+the event loop, with old hashes upgraded on login; a rate limit on login and register; gzip; and a
+health check for load balancers.
 
 ## My AI Usage
 

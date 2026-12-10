@@ -115,12 +115,24 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Admins can add seats to an event
 - [x] Admin controls are hidden from normal users
 
+## Slice 16: Performance and hardening (added after slice 15, measured in docs/scaling.md)
+- [x] Repeated list and search requests are served from a short-lived cache
+- [x] Seat counts are always current, even on a cached page
+- [x] An admin change to events shows on the next request
+- [x] Events deleted elsewhere drop off a cached page
+- [x] Paging deeper into a search reuses the total counted for the first page
+- [x] Past 1,000 matches the total is reported as 1,000+ and paging still works
+- [x] Passwords are hashed with scrypt; accounts with older bcrypt hashes can still log in and are upgraded
+- [x] Login and register are limited per client per minute, with a clear message and a retry time
+- [x] A public health check reports whether the database is reachable
+- [x] Responses are compressed for clients that accept it
+
 ## Out of scope
 - Payments, refunds, emails and seat maps
 - Refresh tokens and password reset (tokens expire after 1 day; the user logs in again)
 - Temporary seat holds during checkout
 - Admin cancelling other users' bookings
-- Rate limiting
+- A cache and rate limiter shared between API instances (both are per process today)
 
 ## Technical context
 - Backend: NestJS 12 (ESM), Prisma 7, PostgreSQL. Frontend: React 19, Vite, Tailwind 4, TanStack Query.
