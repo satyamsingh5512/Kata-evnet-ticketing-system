@@ -1,14 +1,4 @@
-import { calculateTotalInCents, findBookingBlocker } from './booking-rules.js';
-
-describe('calculateTotalInCents', () => {
-  it('multiplies the ticket price by the number of tickets', () => {
-    expect(calculateTotalInCents(150000, 3)).toBe(450000);
-  });
-
-  it('is zero for a free event', () => {
-    expect(calculateTotalInCents(0, 4)).toBe(0);
-  });
-});
+import { findBookingBlocker } from './booking-rules.js';
 
 describe('findBookingBlocker', () => {
   const now = new Date('2026-12-10T10:00:00Z');

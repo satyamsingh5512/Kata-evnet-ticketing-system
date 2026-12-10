@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { publicEventFields } from '../events/event.fields.js';
 import type { BookingStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { type BookableEvent, calculateTotalInCents, findBookingBlocker } from './booking-rules.js';
+import { type BookableEvent, findBookingBlocker } from './booking-rules.js';
 
 export const publicBookingFields = {
   id: true,
@@ -24,6 +24,15 @@ interface CancellationRequest {
   bookingId: string;
 }
 
+interface BookingRow {
+  id: string;
+  eventId: string;
+  tickets: number;
+  totalInCents: number;
+  status: BookingStatus;
+  bookedAt: Date;
+}
+
 @Injectable()
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -36,30 +45,31 @@ export class BookingsService {
     });
   }
 
-  book({ userId, eventId, tickets }: BookingRequest) {
-    return this.prisma.$transaction(async (tx) => {
-      const now = new Date();
+  async book({ userId, eventId, tickets }: BookingRequest) {
+    // One statement takes the seats and records the booking. Postgres locks the event row for
+    // just this statement, so bookings on a busy event queue for one round trip each instead of
+    // a whole interactive transaction. Each queued booking re-checks seats_available >= tickets
+    // against the latest count, so it can never oversell. The total uses the price on the row
+    // at the moment the seats were taken.
+    // Timestamps are stored as UTC without a time zone (Prisma's convention), so "now" must be
+    // UTC too; plain now() would use the database session's zone.
+    const [booking] = await this.prisma.$queryRaw<BookingRow[]>`
+      WITH clock AS (SELECT now() AT TIME ZONE 'UTC' AS utc_now),
+      taken AS (
+        UPDATE events
+        SET seats_available = seats_available - ${tickets}::int, updated_at = clock.utc_now
+        FROM clock
+        WHERE id = ${eventId} AND starts_at > clock.utc_now AND seats_available >= ${tickets}::int
+        RETURNING events.id, events.price_in_cents
+      )
+      INSERT INTO bookings (id, user_id, event_id, tickets, total_in_cents, booked_at)
+      SELECT gen_random_uuid()::text, ${userId}::text, taken.id, ${tickets}::int, taken.price_in_cents * ${tickets}::int, clock.utc_now
+      FROM taken, clock
+      RETURNING id, event_id AS "eventId", tickets, total_in_cents AS "totalInCents", status, booked_at AS "bookedAt"`;
+    if (booking) return booking;
 
-      // One conditional UPDATE takes the seats. Postgres locks the event row, so concurrent
-      // bookings queue up and each one re-checks the WHERE against the latest seat count.
-      const { count } = await tx.event.updateMany({
-        where: { id: eventId, startsAt: { gt: now }, seatsAvailable: { gte: tickets } },
-        data: { seatsAvailable: { decrement: tickets } },
-      });
-
-      if (count === 0) {
-        const event = await tx.event.findUnique({ where: { id: eventId } });
-        throw explainRejectedBooking(event, tickets, now);
-      }
-
-      // Read inside the same transaction while the row is still locked, so the total uses
-      // the price at the moment the seats were taken.
-      const { priceInCents } = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
-      return tx.booking.create({
-        data: { userId, eventId, tickets, totalInCents: calculateTotalInCents(priceInCents, tickets) },
-        select: publicBookingFields,
-      });
-    });
+    const event = await this.prisma.event.findUnique({ where: { id: eventId } });
+    throw explainRejectedBooking(event, tickets, new Date());
   }
 
   cancel({ userId, bookingId }: CancellationRequest) {

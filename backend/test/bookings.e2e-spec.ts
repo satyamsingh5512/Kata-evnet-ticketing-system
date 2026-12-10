@@ -49,7 +49,8 @@ describe('Bookings', () => {
 
       const stored = await ctx.prisma.booking.findUniqueOrThrow({ where: { id: response.body.id } });
       expect(stored.userId).toBe(customer.id);
-      expect(stored.bookedAt.getTime()).toBeLessThanOrEqual(Date.now());
+      expect(Math.abs(stored.bookedAt.getTime() - Date.now())).toBeLessThan(5_000);
+      expect(Math.abs(new Date(response.body.bookedAt).getTime() - Date.now())).toBeLessThan(5_000);
     });
 
     it('keeps the total at the price paid when the event price changes later', async () => {
