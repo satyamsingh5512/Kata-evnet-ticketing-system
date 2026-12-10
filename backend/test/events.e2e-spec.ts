@@ -397,6 +397,18 @@ describe('Events', () => {
       expect(await listNames()).toEqual(['Stays']);
     });
 
+    it('counts a search once and reuses that total on every page', async () => {
+      for (let hour = 1; hour <= 3; hour++) await seedEvent(ctx, { startsAt: hoursFromNow(hour) });
+      const page = (number: number) =>
+        api().get(`/api/events?page=${number}&pageSize=2`).set('Authorization', customer.authHeader).expect(200);
+      expect((await page(1)).body.total).toBe(3);
+
+      // Written behind the API: a fresh count would say 4.
+      await seedEvent(ctx, { startsAt: hoursFromNow(4) });
+
+      expect((await page(2)).body.total).toBe(3);
+    });
+
     it('shows an admin edit on the next request', async () => {
       const event = await seedEvent(ctx, { name: 'Before' });
       expect(await listNames()).toEqual(['Before']);
