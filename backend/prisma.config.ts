@@ -7,7 +7,7 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
-    seed: 'node --experimental-strip-types prisma/seed.ts',
+    seed: 'node prisma/seed.js',
   },
   datasource: {
     // Empty is fine for `prisma generate`; migrate commands fail loudly without a real URL.
