@@ -146,4 +146,85 @@ describe('Events', () => {
       await api().get('/api/events?pageSize=51').set('Authorization', customer.authHeader).expect(400);
     });
   });
+
+  describe('GET /api/events/search', () => {
+    const search = (query: string) =>
+      api().get(`/api/events/search?${query}`).set('Authorization', customer.authHeader);
+    const names = (body: { items: { name: string }[] }) => body.items.map((event) => event.name).sort();
+
+    beforeEach(async () => {
+      await seedEvent(ctx, {
+        name: 'Rock Night',
+        venue: 'Phoenix Arena, Pune',
+        category: 'CONCERT',
+        startsAt: hoursFromNow(24),
+        priceInCents: 150000,
+      });
+      await seedEvent(ctx, {
+        name: 'Jazz by the Bay',
+        venue: 'NCPA, Mumbai',
+        category: 'CONCERT',
+        startsAt: hoursFromNow(24 * 10),
+        priceInCents: 80000,
+      });
+      await seedEvent(ctx, {
+        name: 'DevConf',
+        venue: 'Phoenix Arena, Pune',
+        category: 'CONFERENCE',
+        startsAt: hoursFromNow(24 * 20),
+        priceInCents: 300000,
+      });
+      await seedEvent(ctx, { name: 'Old Rock Show', startsAt: hoursFromNow(-24) });
+    });
+
+    it('finds events by part of the name, ignoring case', async () => {
+      const response = await search('name=ROCK').expect(200);
+
+      expect(names(response.body)).toEqual(['Rock Night']);
+    });
+
+    it('filters by venue', async () => {
+      const response = await search('venue=phoenix').expect(200);
+
+      expect(names(response.body)).toEqual(['DevConf', 'Rock Night']);
+    });
+
+    it('filters by category', async () => {
+      const response = await search('category=CONFERENCE').expect(200);
+
+      expect(names(response.body)).toEqual(['DevConf']);
+    });
+
+    it('filters by a start date range', async () => {
+      const from = hoursFromNow(24 * 5).toISOString();
+      const to = hoursFromNow(24 * 15).toISOString();
+
+      const response = await search(`from=${from}&to=${to}`).expect(200);
+
+      expect(names(response.body)).toEqual(['Jazz by the Bay']);
+    });
+
+    it('filters by a price range', async () => {
+      const response = await search('minPriceInCents=100000&maxPriceInCents=200000').expect(200);
+
+      expect(names(response.body)).toEqual(['Rock Night']);
+    });
+
+    it('combines filters so every result matches all of them', async () => {
+      const response = await search('venue=phoenix&category=CONCERT').expect(200);
+
+      expect(names(response.body)).toEqual(['Rock Night']);
+    });
+
+    it.each([
+      ['an unknown category', 'category=OPERA'],
+      ['a min price above the max price', 'minPriceInCents=500&maxPriceInCents=100'],
+      ['a from date after the to date', `from=${hoursFromNow(48).toISOString()}&to=${hoursFromNow(24).toISOString()}`],
+      ['a date that is not a date', 'from=yesterday'],
+    ])('rejects %s', async (_case, query) => {
+      const response = await search(query).expect(400);
+
+      expect(response.body.message).toEqual(expect.any(String));
+    });
+  });
 });
