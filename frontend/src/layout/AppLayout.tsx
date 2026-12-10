@@ -9,7 +9,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export function AppLayout() {
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -23,6 +23,11 @@ export function AppLayout() {
             <NavLink to="/bookings" className={navLinkClass}>
               My bookings
             </NavLink>
+            {isAdmin && (
+              <NavLink to="/admin/events" className={navLinkClass}>
+                Manage events
+              </NavLink>
+            )}
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-ink-muted sm:inline">{user?.name}</span>

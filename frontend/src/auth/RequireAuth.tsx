@@ -7,3 +7,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (!user) return <Navigate to="/login" replace />;
   return children;
 }
+
+// Hiding admin screens is only for a cleaner UI. The API enforces the admin role on its own.
+export function RequireAdmin({ children }: { children: ReactNode }) {
+  const { isAdmin } = useAuth();
+  if (!isAdmin) return <Navigate to="/" replace />;
+  return children;
+}

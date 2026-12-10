@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { Page, TicketedEvent } from '../api/types';
 import { errorMessage } from '../lib/errors';
 import { Alert } from '../ui/Alert';
-import { Button } from '../ui/Button';
+import { Pagination } from '../ui/Pagination';
 import { EmptyState, ErrorState, LoadingState } from '../ui/QueryStates';
 import { fetchEvents } from './api';
 import { BookButton } from './BookButton';
@@ -86,22 +86,5 @@ function EventResults({ query, isFiltered, onPageChange, onBook }: EventResultsP
       </ul>
       <Pagination page={page} pageCount={Math.ceil(total / pageSize)} onChange={onPageChange} />
     </>
-  );
-}
-
-function Pagination({ page, pageCount, onChange }: { page: number; pageCount: number; onChange: (page: number) => void }) {
-  if (pageCount <= 1) return null;
-  return (
-    <nav aria-label="Pages" className="flex items-center justify-center gap-4">
-      <Button onClick={() => onChange(page - 1)} disabled={page <= 1}>
-        Previous page
-      </Button>
-      <span className="font-semibold">
-        Page {page} of {pageCount}
-      </span>
-      <Button onClick={() => onChange(page + 1)} disabled={page >= pageCount}>
-        Next page
-      </Button>
-    </nav>
   );
 }

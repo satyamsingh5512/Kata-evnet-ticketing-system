@@ -111,9 +111,9 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Bookings that can still be cancelled show a Cancel button that asks for confirmation
 
 ## Slice 15: Frontend admin
-- [ ] Admins can create, edit and delete events from forms that show validation and server errors
-- [ ] Admins can add seats to an event
-- [ ] Admin controls are hidden from normal users
+- [x] Admins can create, edit and delete events from forms that show validation and server errors
+- [x] Admins can add seats to an event
+- [x] Admin controls are hidden from normal users
 
 ## Out of scope
 - Payments, refunds, emails and seat maps
