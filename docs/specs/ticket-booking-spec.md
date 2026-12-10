@@ -39,11 +39,11 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Protected endpoints reject requests with an invalid or expired token
 
 ## Slice 3: Admin creates an event
-- [ ] An admin can create an event with code, name, venue, category, start date and time, price and seats
-- [ ] A normal user cannot create an event
-- [ ] Creating an event with a code that already exists (ignoring case) is rejected with a clear error
-- [ ] Creation is rejected when a field is missing, the category is unknown, the price or seats are negative or not whole numbers, or the start time is in the past
-- [ ] Two admins creating the same code at the same moment produce exactly one event
+- [x] An admin can create an event with code, name, venue, category, start date and time, price and seats
+- [x] A normal user cannot create an event
+- [x] Creating an event with a code that already exists (ignoring case) is rejected with a clear error
+- [x] Creation is rejected when a field is missing, the category is unknown, the price or seats are negative or not whole numbers, or the start time is in the past
+- [x] Two admins creating the same code at the same moment produce exactly one event
 
 ## Slice 4: Browse upcoming events
 - [ ] A logged-in user sees upcoming events sorted by start time, soonest first

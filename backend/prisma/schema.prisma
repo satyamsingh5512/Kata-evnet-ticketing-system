@@ -23,3 +23,26 @@ model User {
 
   @@map("users")
 }
+
+enum EventCategory {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+}
+
+model Event {
+  id             String        @id @default(uuid())
+  code           String        @unique
+  name           String
+  venue          String
+  category       EventCategory
+  startsAt       DateTime      @map("starts_at")
+  priceInCents   Int           @map("price_in_cents")
+  seatsAvailable Int           @map("seats_available")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([startsAt])
+  @@map("events")
+}
