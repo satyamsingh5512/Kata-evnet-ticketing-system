@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { RequireAuth } from './auth/RequireAuth';
+import { MyBookingsPage } from './bookings/MyBookingsPage';
 import { EventsPage } from './events/EventsPage';
 import { AppLayout } from './layout/AppLayout';
 
@@ -18,6 +19,7 @@ export function App() {
         }
       >
         <Route index element={<EventsPage />} />
+        <Route path="bookings" element={<MyBookingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

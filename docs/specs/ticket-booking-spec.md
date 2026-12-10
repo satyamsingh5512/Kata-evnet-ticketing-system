@@ -107,8 +107,8 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] After booking, seats left update and the user sees a confirmation
 
 ## Slice 14: Frontend My Bookings
-- [ ] The My Bookings page lists the user's bookings with status and total
-- [ ] Bookings that can still be cancelled show a Cancel button that asks for confirmation
+- [x] The My Bookings page lists the user's bookings with status and total
+- [x] Bookings that can still be cancelled show a Cancel button that asks for confirmation
 
 ## Slice 15: Frontend admin
 - [ ] Admins can create, edit and delete events from forms that show validation and server errors
