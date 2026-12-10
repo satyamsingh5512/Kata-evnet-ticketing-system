@@ -61,7 +61,7 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Updating an event to a code another event already uses is rejected with a clear error
 - [x] Keeping an event's own code during an update is allowed
 - [x] An admin can delete an event that has no confirmed bookings
-- [ ] Deleting an event with confirmed bookings is rejected (needs bookings, done after slice 7)
+- [x] Deleting an event with confirmed bookings is rejected (done after slice 7, see plan log)
 - [x] Normal users cannot update or delete events
 - [x] Updating or deleting an unknown event returns not found
 

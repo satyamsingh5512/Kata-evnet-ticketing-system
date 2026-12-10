@@ -50,12 +50,21 @@ export class EventsService {
     }
   }
 
-  async remove(id: string): Promise<void> {
-    try {
-      await this.prisma.event.delete({ where: { id } });
-    } catch (error) {
-      throw translateWriteError(error);
-    }
+  remove(id: string): Promise<void> {
+    return this.prisma.$transaction(async (tx) => {
+      // Lock the event row first. Bookings take seats by updating this same row, so no new
+      // booking can slip in between the check below and the delete.
+      const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM events WHERE id = ${id} FOR UPDATE`;
+      if (locked.length === 0) throw new NotFoundException('Event not found');
+
+      const confirmedBookings = await tx.booking.count({ where: { eventId: id, status: 'CONFIRMED' } });
+      if (confirmedBookings > 0) {
+        throw new ConflictException('This event has confirmed bookings and cannot be deleted');
+      }
+
+      await tx.booking.deleteMany({ where: { eventId: id } });
+      await tx.event.delete({ where: { id } });
+    });
   }
 }
 
