@@ -1,4 +1,5 @@
 import { JwtService } from '@nestjs/jwt';
+import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { resetState, startTestApp, TestContext } from './helpers.js';
 
@@ -77,7 +78,7 @@ describe('Auth', () => {
 
       const stored = await ctx.prisma.user.findUniqueOrThrow({ where: { email: validUser.email } });
       expect(stored.passwordHash).not.toContain(validUser.password);
-      expect(stored.passwordHash).toMatch(/^\$2[aby]\$/);
+      expect(stored.passwordHash).toMatch(/^\$scrypt\$/);
     });
   });
 
@@ -117,6 +118,18 @@ describe('Auth', () => {
 
       expect(wrongPassword.body.message).toBe('Invalid email or password');
       expect(unknownEmail.body.message).toBe('Invalid email or password');
+    });
+
+    it('logs in an account with an old bcrypt hash and upgrades it to scrypt', async () => {
+      await ctx.prisma.user.create({
+        data: { name: 'Old Account', email: 'old@example.com', passwordHash: await bcrypt.hash('old-password', 4) },
+      });
+
+      await api().post('/api/auth/login').send({ email: 'old@example.com', password: 'old-password' }).expect(200);
+
+      const stored = await ctx.prisma.user.findUniqueOrThrow({ where: { email: 'old@example.com' } });
+      expect(stored.passwordHash).toMatch(/^\$scrypt\$/);
+      await api().post('/api/auth/login').send({ email: 'old@example.com', password: 'old-password' }).expect(200);
     });
   });
 
