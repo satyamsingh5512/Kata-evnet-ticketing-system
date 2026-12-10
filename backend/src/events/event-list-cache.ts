@@ -12,18 +12,23 @@ export interface CachedEvent {
   priceInCents: number;
 }
 
-export interface CachedEventPage {
-  items: CachedEvent[];
-  total: number;
-}
-
 const DEFAULT_TTL_MS = 30_000;
 
-// Caches the expensive part of a list or search (filter, sort, count) per instance. Seat
-// counts are never cached; EventsService reads them fresh for every response.
+// Caches the expensive parts of a list or search per instance. Seat counts are never cached;
+// EventsService reads them fresh for every response.
 @Injectable()
-export class EventListCache extends TtlCache<CachedEventPage> {
-  constructor() {
-    super({ ttlMs: Number(process.env.EVENT_LIST_CACHE_TTL_MS ?? DEFAULT_TTL_MS), maxEntries: 500 });
+export class EventListCache {
+  private readonly ttlMs = Number(process.env.EVENT_LIST_CACHE_TTL_MS ?? DEFAULT_TTL_MS);
+
+  // Keyed by filters plus page, so each page is cached on its own.
+  readonly pages = new TtlCache<CachedEvent[]>({ ttlMs: this.ttlMs, maxEntries: 500 });
+
+  // Keyed by filters only: the total is the same on every page, and counting is the slow
+  // part, so paging deeper reuses the count from the first page.
+  readonly totals = new TtlCache<number>({ ttlMs: this.ttlMs, maxEntries: 500 });
+
+  clear() {
+    this.pages.clear();
+    this.totals.clear();
   }
 }

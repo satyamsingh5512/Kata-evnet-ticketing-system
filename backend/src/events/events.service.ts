@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { isRecordNotFound, isUniqueViolation } from '../common/prisma-errors.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { type CachedEvent, type CachedEventPage, EventListCache } from './event-list-cache.js';
+import { type CachedEvent, EventListCache } from './event-list-cache.js';
 import type { CreateEventInput, EventSearch, UpdateEventInput } from './event.schemas.js';
 import { publicEventFields } from './event.fields.js';
 
@@ -14,25 +14,29 @@ export class EventsService {
   ) {}
 
   async findUpcoming(search: EventSearch) {
-    const cachedPage = await this.listCache.getOrLoad(JSON.stringify(search), () => this.queryPage(search));
-    const items = await this.withCurrentSeats(cachedPage.items);
-    return { items, total: cachedPage.total, page: search.page, pageSize: search.pageSize };
+    const { page, pageSize, ...filters } = search;
+    // Independent queries, so they run in parallel on two pooled connections.
+    const [cachedItems, total] = await Promise.all([
+      this.listCache.pages.getOrLoad(JSON.stringify(search), () => this.queryPage(search)),
+      this.listCache.totals.getOrLoad(JSON.stringify(filters), () => this.countMatching(search)),
+    ]);
+    const items = await this.withCurrentSeats(cachedItems);
+    return { items, total, page, pageSize };
   }
 
-  private async queryPage(search: EventSearch): Promise<CachedEventPage> {
-    const where = buildSearchFilter(search, new Date());
+  private queryPage(search: EventSearch): Promise<CachedEvent[]> {
     const { seatsAvailable: _seatsAreReadFresh, ...cachedFields } = publicEventFields;
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.event.findMany({
-        where,
-        select: cachedFields,
-        orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
-        skip: (search.page - 1) * search.pageSize,
-        take: search.pageSize,
-      }),
-      this.prisma.event.count({ where }),
-    ]);
-    return { items, total };
+    return this.prisma.event.findMany({
+      where: buildSearchFilter(search, new Date()),
+      select: cachedFields,
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+      skip: (search.page - 1) * search.pageSize,
+      take: search.pageSize,
+    });
+  }
+
+  private countMatching(search: EventSearch): Promise<number> {
+    return this.prisma.event.count({ where: buildSearchFilter(search, new Date()) });
   }
 
   // A primary-key lookup for at most one page of ids. It keeps seat counts exact and drops
