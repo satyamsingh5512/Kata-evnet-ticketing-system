@@ -136,16 +136,16 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] The carousel uses event data and CSS artwork, with no fabricated posters or copyrighted imagery
 
 ## Slice 18: Gemini booking assistant
-- [ ] A logged-in user can ask the assistant to find events by name, venue, category, date or price
-- [ ] Gemini receives only allowlisted search and booking-proposal tools with validated arguments
-- [ ] The assistant can prepare a proposal with the current event, ticket count and estimated total
-- [ ] A proposal never changes seats or creates a booking
-- [ ] Booking occurs only after the user presses an explicit Confirm booking button
-- [ ] Confirmation uses the authenticated user and the existing atomic booking service
-- [ ] Sold-out, started, changed-price and insufficient-seat failures are shown from the booking service
-- [ ] Assistant requests have bounded history, message length, result count and tool iterations
-- [ ] The Gemini API key remains on the backend and tests use a fake model gateway
-- [ ] The assistant page has loading, empty, error and keyboard-accessible states
+- [x] A logged-in user can ask the assistant to find events by name, venue, category, date or price
+- [x] Gemini receives only allowlisted search and booking-proposal tools with validated arguments
+- [x] The assistant can prepare a proposal with the current event, ticket count and estimated total
+- [x] A proposal never changes seats or creates a booking
+- [x] Booking occurs only after the user presses an explicit Confirm booking button
+- [x] Confirmation uses the authenticated user and the existing atomic booking service
+- [x] Sold-out, started, changed-price and insufficient-seat failures are shown from the booking service
+- [x] Assistant requests have bounded history, message length, result count and tool iterations
+- [x] The Gemini API key remains on the backend and tests use a fake model gateway
+- [x] The assistant page has loading, empty, error and keyboard-accessible states
 
 ## Out of scope
 - Payments, refunds, emails and seat maps

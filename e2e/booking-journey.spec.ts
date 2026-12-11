@@ -26,6 +26,7 @@ async function logIn(page: Page, email: string, password: string) {
 
 test('admin lists an event, a customer books and cancels it', async ({ page }) => {
   const consoleErrors = failOnConsoleErrors(page);
+  let createdEventId = '';
 
   await test.step('admin creates an event with 3 seats', async () => {
     await logIn(page, ADMIN_EMAIL, ADMIN_PASSWORD);
@@ -41,7 +42,11 @@ test('admin lists an event, a customer books and cancels it', async ({ page }) =
     await dialog.getByLabel('Price (₹)').fill('499');
     await dialog.getByLabel('Seats').fill('3');
     await page.screenshot({ path: `${SCREENSHOTS}/admin-new-event.png` });
+    const createdResponse = page.waitForResponse(
+      (response) => response.url().endsWith('/api/events') && response.request().method() === 'POST',
+    );
     await dialog.getByRole('button', { name: 'Create event' }).click();
+    createdEventId = (await (await createdResponse).json()).id;
     await expect(page.getByRole('status')).toContainText(`Created ${eventName}`);
     await page.screenshot({ path: `${SCREENSHOTS}/admin-manage-events.png`, fullPage: true });
     await page.getByRole('button', { name: 'Log out' }).click();
@@ -90,6 +95,17 @@ test('admin lists an event, a customer books and cancels it', async ({ page }) =
     await expect(page.getByRole('article', { name: eventName }).getByText('3 seats left')).toBeVisible();
   });
 
+  await test.step('the test removes its event after the journey', async () => {
+    const login = await page.request.post('/api/auth/login', {
+      data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+    });
+    const { accessToken } = await login.json();
+    const deletion = await page.request.delete(`/api/events/${createdEventId}`, {
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    expect(deletion.status()).toBe(204);
+  });
+
   expect(consoleErrors).toEqual([]);
 });
 
@@ -107,6 +123,28 @@ test('the events page works on a phone-sized screen', async ({ page }) => {
   await page.screenshot({ path: `${SCREENSHOTS}/events-mobile-filters.png` });
   await page.getByRole('button', { name: 'Filters' }).click();
   await page.screenshot({ path: `${SCREENSHOTS}/events-mobile.png`, fullPage: true });
+
+  expect(consoleErrors).toEqual([]);
+});
+
+test('featured marquee and assistant are keyboard-accessible destinations', async ({ page }) => {
+  const consoleErrors = failOnConsoleErrors(page);
+  await logIn(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+
+  const featured = page.getByRole('region', { name: 'Featured events' });
+  await expect(featured.getByRole('heading', { name: 'Featured this week' })).toBeVisible();
+  const firstHeading = await featured.getByRole('heading', { level: 3 }).textContent();
+  await featured.getByRole('button', { name: 'Next featured event' }).click();
+  await expect(featured.getByRole('heading', { level: 3 })).not.toHaveText(firstHeading ?? '');
+  await page.screenshot({ path: `${SCREENSHOTS}/featured-carousel.png`, fullPage: true });
+  await featured.getByRole('button', { name: 'Pause carousel' }).click();
+  await expect(featured.getByRole('button', { name: 'Play carousel' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Assistant' }).click();
+  await expect(page.getByRole('heading', { name: 'Booking assistant' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Find concerts in Pune' })).toBeVisible();
+  await expect(page.getByText(/only your Confirm booking click/i)).toBeVisible();
+  await page.screenshot({ path: `${SCREENSHOTS}/booking-assistant.png`, fullPage: true });
 
   expect(consoleErrors).toEqual([]);
 });
