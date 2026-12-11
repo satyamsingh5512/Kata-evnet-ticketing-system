@@ -18,6 +18,7 @@ export default defineConfig({
       JWT_SECRET: 'test-secret',
       // High enough that the auth tests never hit it; rate-limit.e2e-spec.ts lowers it.
       AUTH_RATE_LIMIT_PER_MINUTE: '1000',
+      ASSISTANT_RATE_LIMIT_PER_MINUTE: '1000',
     },
     coverage: {
       provider: 'v8',

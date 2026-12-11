@@ -1,4 +1,5 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import type { AuthenticatedUser } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import {
@@ -14,6 +15,7 @@ export class AssistantController {
   constructor(private readonly assistant: AssistantService) {}
 
   @Post('messages')
+  @UseGuards(ThrottlerGuard)
   reply(@Body({ schema: assistantMessageSchema }) input: AssistantMessageInput) {
     return this.assistant.reply(input);
   }
