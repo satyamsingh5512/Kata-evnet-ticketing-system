@@ -17,7 +17,8 @@
     "@embedded-postgres/linux-x64@18.7.0-beta.19": true,
     "@prisma/engines@7.10.1": true,
     "@swc/core@1.16.30": true,
-    "prisma@7.10.1": true
+    "prisma@7.10.1": true,
+    "protobufjs@7.6.6": true
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2"
