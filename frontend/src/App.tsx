@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { ManageEventsPage } from './admin/ManageEventsPage';
+import { AssistantPage } from './assistant/AssistantPage';
 import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { RequireAdmin, RequireAuth } from './auth/RequireAuth';
@@ -21,6 +22,7 @@ export function App() {
       >
         <Route index element={<EventsPage />} />
         <Route path="bookings" element={<MyBookingsPage />} />
+        <Route path="assistant" element={<AssistantPage />} />
         <Route
           path="admin/events"
           element={
