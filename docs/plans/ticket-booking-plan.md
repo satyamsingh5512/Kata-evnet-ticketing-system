@@ -139,3 +139,18 @@ Vitest + React Testing Library with `fetch` mocked at the API client boundary.
 - Slice 10: the plan assumed Prisma could not filter `updateMany` on a relation. It can: the query log shows one `UPDATE bookings ... WHERE status = 'CONFIRMED' AND EXISTS (SELECT ... FROM events WHERE starts_at > $now)`. Used that instead of raw SQL.
 - Scaling pass (after slice 15): added after measuring on 200k events, see `docs/scaling.md`. Trigram and category indexes; a per-process list cache that never caches seat counts; booking moved from Prisma `$transaction` + `updateMany` to one CTE statement because the hot-event benchmark showed the row lock held across three round trips; gzip; `GET /api/health`.
 - Performance pass 2: `scripts/benchmark-hotspots.js` found paging re-running `count(*)` and bcryptjs blocking the event loop. Added a separate totals cache, a count capped at 1,000 (`isTotalCapped` in the API), scrypt hashing with bcrypt upgrade on login, and a login/register rate limit. The rate limit replaces the "Rate limiting" out-of-scope item.
+
+## Slice 17: Featured events carousel
+- **Design intent:** A cinema-marquee-like featured strip using the existing ticket identity, event data and category-based CSS compositions. No image assets and no new event domain.
+- **Structure:** `FeaturedEventsCarousel`, `useReducedMotion`, `fetchEvents(filters, page, pageSize)`; reuse `BookButton`, `BookingDialog`, `Button` and the `['events', emptyFilters, 1, 5]` query.
+- **Control flow:** first five upcoming events -> one visible slide -> rotate every 6 seconds only when motion is allowed and interaction is idle -> explicit previous/next/dot/pause controls -> existing booking dialog.
+- **Tests:** component tests for controls, rotation/pause/reduced motion, booking hand-off, loading/empty/error states and no hard-coded events.
+
+## Slice 18: Gemini booking assistant
+- **Architecture:** `AssistantController -> AssistantService -> GeminiGateway` plus existing `EventsService` and `BookingsService`. The gateway is a justified port around an external network dependency. Controllers stay thin.
+- **Endpoints:** `POST /api/assistant/messages { message, history }` returns `{ message, events?, bookingProposal? }`; `POST /api/assistant/bookings/confirm { eventId, tickets }` calls `BookingsService.book` using `@CurrentUser()`.
+- **Tools:** `search_events` and side-effect-free `propose_booking`. Zod validates every model-generated argument. Ordinary chat has no booking-write tool.
+- **Safety:** user identity comes only from JWT; price is never accepted from the model/client; final booking re-checks seats, start time and current price atomically; max 2,000 input characters, 12 history messages, 5 search results and 4 tool iterations.
+- **Frontend:** protected `/assistant` route; transcript, starter prompts, composer and ticket-style `BookingProposal`; explicit Confirm/Cancel; invalidate `events` and `my-bookings` after success.
+- **Tests:** fake gateway service tests and HTTP tests proving proposal has no side effect and confirm books exactly once; component tests proving no booking POST before confirmation and server 409s remain visible.
+- **Configuration:** `GEMINI_API_KEY` and configurable `GEMINI_MODEL` on backend only; default production model `gemini-3.6-flash`.

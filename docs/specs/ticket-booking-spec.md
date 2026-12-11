@@ -127,6 +127,26 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] A public health check reports whether the database is reachable
 - [x] Responses are compressed for clients that accept it
 
+## Slice 17: Featured events carousel
+- [ ] The events page shows the first five upcoming events in a rotating featured region
+- [ ] Previous, next and dot controls move to the chosen event and work from the keyboard
+- [ ] Rotation pauses when the user pauses it, hovers it, focuses within it, or prefers reduced motion
+- [ ] A featured event can be booked through the existing booking dialog
+- [ ] The carousel has loading, empty and error states independent of the main event list
+- [ ] The carousel uses event data and CSS artwork, with no fabricated posters or copyrighted imagery
+
+## Slice 18: Gemini booking assistant
+- [ ] A logged-in user can ask the assistant to find events by name, venue, category, date or price
+- [ ] Gemini receives only allowlisted search and booking-proposal tools with validated arguments
+- [ ] The assistant can prepare a proposal with the current event, ticket count and estimated total
+- [ ] A proposal never changes seats or creates a booking
+- [ ] Booking occurs only after the user presses an explicit Confirm booking button
+- [ ] Confirmation uses the authenticated user and the existing atomic booking service
+- [ ] Sold-out, started, changed-price and insufficient-seat failures are shown from the booking service
+- [ ] Assistant requests have bounded history, message length, result count and tool iterations
+- [ ] The Gemini API key remains on the backend and tests use a fake model gateway
+- [ ] The assistant page has loading, empty, error and keyboard-accessible states
+
 ## Out of scope
 - Payments, refunds, emails and seat maps
 - Refresh tokens and password reset (tokens expire after 1 day; the user logs in again)
