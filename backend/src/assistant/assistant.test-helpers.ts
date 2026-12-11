@@ -26,7 +26,10 @@ export function modelText(text: string) {
 
 export function createAssistantService() {
   const gateway = { complete: vi.fn() };
-  const events = { findUpcoming: vi.fn(), findUpcomingById: vi.fn() };
+  const events = {
+    findUpcoming: vi.fn().mockResolvedValue({ items: [], total: 0, isTotalCapped: false, page: 1, pageSize: 5 }),
+    findUpcomingById: vi.fn(),
+  };
   const bookings = { book: vi.fn() };
   const service = new AssistantService(gateway as never, events as never, bookings as never);
   return { service, gateway, events, bookings };

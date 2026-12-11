@@ -46,6 +46,15 @@ export class EventsService {
     return this.prisma.event.count({ where: buildSearchFilter(search, new Date()), take: TOTAL_CAP + 1 });
   }
 
+  async findUpcomingById(id: string) {
+    const event = await this.prisma.event.findFirst({
+      where: { id, startsAt: { gt: new Date() } },
+      select: publicEventFields,
+    });
+    if (!event) throw new NotFoundException('Event not found or already started');
+    return event;
+  }
+
   // A primary-key lookup for at most one page of ids. It keeps seat counts exact and drops
   // events that were deleted or have started since the page was cached.
   private async withCurrentSeats(items: CachedEvent[]) {
