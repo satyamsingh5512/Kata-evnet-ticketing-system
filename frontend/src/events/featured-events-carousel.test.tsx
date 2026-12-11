@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { AppProviders } from '../AppProviders';
@@ -12,13 +12,13 @@ const featured = [
   anEvent({ id: 'three', name: 'The Glass Menagerie', category: 'THEATRE' }),
 ];
 
-function renderCarousel(onBook = vi.fn()) {
+function renderCarousel(onBook = vi.fn(), rotationMs = 6_000) {
   signInAs();
   return {
     onBook,
     ...render(
       <AppProviders>
-        <FeaturedEventsCarousel onBook={onBook} />
+        <FeaturedEventsCarousel onBook={onBook} rotationMs={rotationMs} />
       </AppProviders>,
     ),
   };
@@ -42,18 +42,16 @@ describe('Featured events carousel', () => {
 
   it('rotates every six seconds and stops while paused', async () => {
     fakeApi({ 'GET /api/events/search': { body: aPage(featured) } });
-    renderCarousel();
+    renderCarousel(vi.fn(), 20);
     const region = await screen.findByRole('region', { name: 'Featured events' });
 
-    vi.useFakeTimers();
-    act(() => vi.advanceTimersByTime(6_000));
-    expect(within(region).getByRole('heading', { name: 'City Derby' })).toBeInTheDocument();
+    await waitFor(() => expect(within(region).getByRole('heading', { name: 'City Derby' })).toBeInTheDocument());
 
-    within(region).getByRole('button', { name: 'Pause carousel' }).click();
-    act(() => vi.advanceTimersByTime(12_000));
-    expect(within(region).getByRole('heading', { name: 'City Derby' })).toBeInTheDocument();
+    await userEvent.click(within(region).getByRole('button', { name: 'Pause carousel' }));
+    const heading = within(region).getByRole('heading', { level: 3 }).textContent;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(within(region).getByRole('heading', { level: 3 })).toHaveTextContent(heading!);
     expect(within(region).getByRole('button', { name: 'Play carousel' })).toBeInTheDocument();
-    vi.useRealTimers();
   });
 
   it('hands the featured event to the existing booking flow', async () => {

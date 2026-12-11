@@ -128,12 +128,12 @@ started, already cancelled). Every error body has a human-readable `message`.
 - [x] Responses are compressed for clients that accept it
 
 ## Slice 17: Featured events carousel
-- [ ] The events page shows the first five upcoming events in a rotating featured region
-- [ ] Previous, next and dot controls move to the chosen event and work from the keyboard
-- [ ] Rotation pauses when the user pauses it, hovers it, focuses within it, or prefers reduced motion
-- [ ] A featured event can be booked through the existing booking dialog
-- [ ] The carousel has loading, empty and error states independent of the main event list
-- [ ] The carousel uses event data and CSS artwork, with no fabricated posters or copyrighted imagery
+- [x] The events page shows the first five upcoming events in a rotating featured region
+- [x] Previous, next and dot controls move to the chosen event and work from the keyboard
+- [x] Rotation pauses when the user pauses it, hovers it, focuses within it, or prefers reduced motion
+- [x] A featured event can be booked through the existing booking dialog
+- [x] The carousel has loading, empty and error states independent of the main event list
+- [x] The carousel uses event data and CSS artwork, with no fabricated posters or copyrighted imagery
 
 ## Slice 18: Gemini booking assistant
 - [ ] A logged-in user can ask the assistant to find events by name, venue, category, date or price

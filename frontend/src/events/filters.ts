@@ -25,8 +25,9 @@ export function hasActiveFilters(filters: EventFilters): boolean {
   return Object.values(filters).some((value) => value !== '');
 }
 
-export function toSearchParams(filters: EventFilters, page: number): URLSearchParams {
+export function toSearchParams(filters: EventFilters, page: number, pageSize?: number): URLSearchParams {
   const params = new URLSearchParams({ page: String(page) });
+  if (pageSize !== undefined) params.set('pageSize', String(pageSize));
   const setIfPresent = (key: string, value: string) => {
     if (value.trim()) params.set(key, value.trim());
   };

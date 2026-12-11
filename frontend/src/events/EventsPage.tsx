@@ -10,6 +10,7 @@ import { BookButton } from './BookButton';
 import { BookingDialog } from './BookingDialog';
 import { EventCard } from './EventCard';
 import { EventFiltersForm } from './EventFiltersForm';
+import { FeaturedEventsCarousel } from './FeaturedEventsCarousel';
 import { emptyFilters, type EventFilters, hasActiveFilters } from './filters';
 
 export function EventsPage() {
@@ -38,6 +39,12 @@ export function EventsPage() {
     <div className="flex flex-col gap-6">
       <h1 className="font-display text-5xl font-bold uppercase">Upcoming events</h1>
       {confirmation && <Alert tone="success">{confirmation}</Alert>}
+      <FeaturedEventsCarousel
+        onBook={(event) => {
+          setConfirmation(null);
+          setEventToBook(event);
+        }}
+      />
       <EventFiltersForm onSearch={search} />
       <EventResults
         query={eventsQuery}

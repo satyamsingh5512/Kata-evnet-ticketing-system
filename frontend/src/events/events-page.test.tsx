@@ -45,7 +45,8 @@ describe('Events page', () => {
   it('shows an error with a retry button when events cannot be loaded', async () => {
     let attempts = 0;
     fakeApi({
-      'GET /api/events/search': () => {
+      'GET /api/events/search': (request) => {
+        if (request.query.get('pageSize') === '5') return { body: aPage([anEvent()]) };
         attempts += 1;
         return attempts === 1 ? { status: 500, body: { message: 'Internal server error' } } : { body: aPage([anEvent()]) };
       },
