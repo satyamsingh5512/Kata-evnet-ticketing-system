@@ -90,7 +90,7 @@ function FeaturedSlides({
         </Button>
       </header>
 
-      <div aria-live="polite" className="grid min-h-72 md:grid-cols-[2fr_3fr]">
+      <div aria-live={isPaused ? 'polite' : 'off'} className="grid min-h-72 md:grid-cols-[2fr_3fr]">
         <FeaturedArtwork event={activeEvent} />
         <FeaturedDetails event={activeEvent} onBook={() => onBook(activeEvent)} />
       </div>

@@ -44,10 +44,12 @@ describe('Featured events carousel', () => {
     fakeApi({ 'GET /api/events/search': { body: aPage(featured) } });
     renderCarousel(vi.fn(), 20);
     const region = await screen.findByRole('region', { name: 'Featured events' });
+    expect(region.querySelector('[aria-live]')).toHaveAttribute('aria-live', 'off');
 
     await waitFor(() => expect(within(region).getByRole('heading', { name: 'City Derby' })).toBeInTheDocument());
 
     await userEvent.click(within(region).getByRole('button', { name: 'Pause carousel' }));
+    expect(region.querySelector('[aria-live]')).toHaveAttribute('aria-live', 'polite');
     const heading = within(region).getByRole('heading', { level: 3 }).textContent;
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(within(region).getByRole('heading', { level: 3 })).toHaveTextContent(heading!);
