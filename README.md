@@ -14,7 +14,92 @@ tests that fire 30 bookings at 10 seats at the same moment to prove it.
 | Frontend | React 19, Vite 8, Tailwind CSS 4, TanStack Query, React Router 7                                            |
 | Tests    | Vitest, Supertest and an embedded PostgreSQL for the API; Testing Library for the UI; Playwright end to end |
 
+## System design, in plain words
+
+### What it does
+
+Box Office is a place to find something to do in your city and get a seat for it. You open the
+home page, pick your city, scroll past movies, comedy nights, concerts and matches, and when
+something catches your eye you book tickets. Later you can see what you have booked and cancel if
+your plans change. Admins put events on sale, fix their details and add seats when a venue opens
+more space. There is also a chat assistant in the corner that can do the same things for you if
+you would rather just ask.
+
+### The pieces
+
+```
+  Browser (React app)
+  ├── Discovery home page ──── reads a local mock catalog (movies, themed rows)
+  ├── Events, bookings, admin ─┐
+  └── Assistant widget ────────┤  HTTPS, JSON, Bearer token
+                               ▼
+  API (NestJS)  controller ─► service ─► Prisma ─► PostgreSQL
+                    │             │
+                    │             └─► Gemini (only from the assistant service)
+                    └── guards: logged in? admin? rate limit?
+```
+
+There are three layers on the server, and each has one job. **Controllers** read the HTTP request
+and send back a response. **Services** hold the rules: can this person cancel, are there enough
+seats, has the event started. **Prisma** talks to PostgreSQL. A controller never decides a business
+rule, and a service never looks at HTTP headers.
+
+### What happens when you press Book
+
+1. The browser sends `POST /api/events/:id/book` with how many tickets you want and your login token.
+2. A global guard checks the token. No valid token, no entry.
+3. The request body is checked against a schema (whole number, 1 to 10 tickets). Bad input stops here.
+4. The booking service runs **one SQL statement**. It says, in effect: "take these seats from this
+   event, but only if there are still enough and the show has not started, and in the same breath
+   write the booking". PostgreSQL locks that one event row while it does this.
+5. If two hundred people press Book at the same second, they queue on that lock one after another,
+   and each one re-checks the seat count against the latest number. Nobody can ever buy a seat that
+   is already gone, and nobody waits long, because the lock is held for one short statement.
+6. If nothing changed, the service reads the event once to tell you why: sold out, only 2 left, or
+   already started.
+
+Cancelling works the same way in reverse: one conditional update flips the booking to cancelled
+(only if it is yours, still confirmed and the show has not started), then the seats go back.
+
+### How the assistant stays safe
+
+The assistant is Gemini with four tools it is allowed to call: search events, list your bookings,
+propose a booking and propose a cancellation. All four only read. None of them can buy or cancel
+anything. When it proposes something, you see a card with the details and a Confirm button, and it
+is that button, not the chat, that calls the normal booking or cancel endpoint. Your identity always
+comes from your login token, never from what the model says, so it cannot be talked into showing or
+cancelling someone else's booking. Its arguments are validated, its loops are capped, and anything
+written inside event names is treated as data, not instructions.
+
+### Where the landing page gets its data
+
+The discovery home page (movies, ratings, Laughter Therapy, Outdoor Events and so on) reads a local
+mock catalog, `frontend/src/discover/catalog.json`. It is loaded with a dynamic import, so it arrives
+as its own small file and the page shows skeletons while it loads. Picking a city filters every row
+and is remembered in the browser. Those movies and themed events are sample data and are not
+bookable. Everything you can actually book comes from the real API: the "Recommended events" row
+for signed-in users, and the Events, Plays and Sports links, which open `/events`.
+
+### Choices I made, and what they cost
+
+- **PostgreSQL over a document store**, because the whole promise is "never oversell", and a single
+  conditional `UPDATE` with a row lock and `CHECK` constraints gives that guarantee in one place.
+- **A JWT in the browser** keeps the API stateless and easy to scale out. The cost is that a token
+  cannot be revoked before it expires (1 day). Refresh tokens are the next step.
+- **Mock data for movies** keeps the landing page rich without inventing a movies backend the brief
+  never asked for. The cost is that it is clearly a demo there, and the page says so in its footer.
+- **No payment step.** A booking is confirmed straight away. A real system would hold seats for a few
+  minutes during checkout and release them if payment fails.
+
 ## Screenshots
+
+| Discovery home page                                                                    | Phone, with the bottom tab bar                                                |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ![Home page with hero carousel and Recommended Movies](docs/screenshots/discover-home.png) | ![Home page at 390px with hamburger and tab bar](docs/screenshots/discover-mobile.png) |
+
+| City picker                                                                          | Assistant widget                                                                     |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| ![Popup grid of popular cities](docs/screenshots/discover-city-picker.png)           | ![Corner chat panel with suggestions](docs/screenshots/assistant-widget.png)         |
 
 | Events (desktop)                                                                        | Events (phone)                                                     |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -34,7 +119,9 @@ tests that fire 30 bookings at 10 seats at the same moment to prove it.
 
 The screenshots are taken by the Playwright journey (`npm run test:e2e`). Events whose code starts
 with `DEMO-` are made-up sample data from `npm run seed:demo -w backend`. Event photos are CC0 images
-from StockSnap, credited in `frontend/public/images/events/CREDITS.md`.
+from StockSnap, credited in `frontend/public/images/events/CREDITS.md`. Photos on the discovery page
+are seeded placeholders from [Picsum](https://picsum.photos) (Unsplash-licensed), and every movie
+title, rating and promo on it is invented.
 
 ## Running it locally
 
@@ -66,8 +153,8 @@ that key to the browser.
 ### Tests
 
 ```bash
-npm test -w backend          # 126 unit and integration tests; starts its own throwaway Postgres
-npm test -w frontend         # 59 component tests
+npm test -w backend          # 134 unit and integration tests; starts its own throwaway Postgres
+npm test -w frontend         # 86 component tests
 npm run test:cov -w backend  # with coverage (HTML in backend/coverage)
 npm run test:cov -w frontend
 npm run test:e2e             # Playwright; needs the API running with the admin seeded
@@ -76,8 +163,9 @@ npm run bench:queries -w backend   # query timings on 200k events (see docs/scal
 npm run bench:api -w backend       # HTTP load test with and without the cache
 ```
 
-The latest full run is in [`docs/test-report.md`](docs/test-report.md): 188 tests passing
-(126 backend, 59 frontend, 3 end to end).
+The latest full run: 223 tests passing (134 backend, 86 frontend, 3 end to end). The coverage figures
+below are from the earlier report in [`docs/test-report.md`](docs/test-report.md) and have not been
+re-measured since the discovery page was added.
 Coverage: backend 91.4% statements / 76.7% branches, frontend 93.3% / 90.7%.
 
 ## API
@@ -141,13 +229,14 @@ and starts paused when the browser requests reduced motion.
 The assistant uses Google's official `@google/genai` SDK and Gemini function calling. Google's
 [function-calling guide](https://ai.google.dev/gemini-api/docs/function-calling) describes the same
 application-controlled pattern: the model selects a declared function and supplies structured
-arguments; the application validates and executes it. Here Gemini receives only two tools:
-`search_events` and side-effect-free `propose_booking`.
+arguments; the application validates and executes it. Here Gemini receives four read-only tools:
+`search_events`, `propose_booking`, `list_my_bookings` and `propose_cancellation`.
 
-Chat can never write a booking. A proposal shows current seats and an estimated total, and only a
-separate Confirm booking button calls `/assistant/bookings/confirm`. That endpoint takes the user id
-from the verified JWT and calls the same atomic booking service as the normal Book button. It ignores
-model/client prices and re-checks the event start, current price and seats in PostgreSQL. Model
+Chat can never write a booking or cancel one. A proposal shows current seats and an estimated total,
+and only a separate Confirm booking button calls `/assistant/bookings/confirm`; a cancellation
+proposal's Confirm cancellation button calls the normal `/bookings/:id/cancel`. Both take the user id
+from the verified JWT and call the same atomic services as the rest of the app. The confirm endpoint
+ignores model/client prices and re-checks the event start, current price and seats in PostgreSQL. Model
 arguments are Zod-validated; conversation size, tool loops and result counts are bounded; event text
 is treated as untrusted data; Gemini failures return one stable error. Set `GEMINI_API_KEY` only on
 the backend. Without it the page remains visible and messages return a clear 503.
@@ -175,10 +264,12 @@ event not started`), then an atomic increment of the seats. Two simultaneous can
 
 ### Frontend
 
-The design direction is in [`DESIGN.md`](DESIGN.md): a printed ticket stub is the one visual motif,
-with condensed display type and a single red accent for primary actions. Contrast ratios there are
-measured. Every data view has loading, empty and error states; dialogs trap focus and close on
-Escape; status is never shown by colour alone; tap targets are at least 44px.
+The design direction is in [`DESIGN.md`](DESIGN.md). Every page shares one header: a sticky navbar
+with search suggestions and a city picker, a dark secondary nav, and on phones a hamburger menu and
+a bottom tab bar. Motion uses CSS scroll-driven animations and the View Transitions API, and all of
+it switches off under `prefers-reduced-motion`. Every data view has loading, empty and error states;
+dialogs and popups close on Escape; carousels have Pause controls and keyboard-reachable arrows and
+dots; status is never shown by colour alone.
 
 ### Decisions worth knowing
 
