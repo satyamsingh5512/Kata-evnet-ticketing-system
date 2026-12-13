@@ -186,3 +186,18 @@ Risk: **HIGH** (the model can now see a user's bookings and prepare a cancellati
 - [x] Signed-in users see a floating assistant button in the bottom-right corner on every page; signed-out visitors do not
 - [x] The button opens a chat panel that can be closed with its close button or Escape and keeps the conversation while open and closed
 - [x] The panel shows bookings from an answer with their status, and booking and cancellation proposals with explicit Confirm buttons
+
+## Slice 22: Discovery landing page
+Layout follows a ticketing city home page. All branding, titles and copy are original; movies,
+ratings and the themed event rows are mock data in `frontend/src/discover/catalog.json` and are not
+bookable. Real, bookable events stay on `/events` and in the signed-in "Recommended events" row.
+- [ ] Sticky navbar with logo, a search box that suggests movies and events while typing, a city picker popup and Sign in
+- [ ] Secondary nav: Movies, Stream, Events, Plays, Sports, Activities; List your show, Corporates, Offers, Gift Cards
+- [ ] Hero carousel with peeking slides, autoplay every 4 seconds, arrows, dots and a pause control
+- [ ] Rows: Recommended Movies, a promo banner, The Best of Live Events, Laughter Therapy, Premieres, Outdoor Events, Top Games & Sports, all through one `CardRow`
+- [ ] Explore Fun Activities tile grid and a dark footer with city-aware links
+- [ ] Choosing a city updates the heading and filters every row; the choice is remembered
+- [ ] Rows scroll with arrows, the mouse wheel, mouse drag and touch, and snap to cards
+- [ ] Images lazy-load behind shimmer placeholders; skeleton rows show while the catalog loads
+- [ ] Mobile: hamburger menu, compact search, two cards with a peek, and a bottom tab bar
+- [ ] At least 10 movies and 8 events per row for every city

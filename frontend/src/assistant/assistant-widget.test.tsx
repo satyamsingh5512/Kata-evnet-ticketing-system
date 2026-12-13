@@ -29,7 +29,7 @@ describe('Assistant widget', () => {
     fakeApi({});
     renderApp('/');
 
-    await screen.findByRole('heading', { name: 'Live events, booked in a minute' });
+    await screen.findByRole('heading', { name: "What's on in Bengaluru" });
     expect(screen.queryByRole('button', { name: 'Open booking assistant' })).toBeNull();
   });
 

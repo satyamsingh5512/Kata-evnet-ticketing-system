@@ -8,15 +8,15 @@ describe('Landing page', () => {
     const api = fakeApi({});
     renderApp('/');
 
-    expect(await screen.findByRole('heading', { name: 'Live events, booked in a minute' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: "What's on in Bengaluru" })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/register');
-    const tiles = screen.getByRole('region', { name: 'Browse by category' });
-    expect(within(tiles).getByRole('link', { name: 'Concerts' })).toBeInTheDocument();
+    const liveEvents = screen.getByRole('region', { name: 'The Best of Live Events' });
+    expect(within(liveEvents).getByRole('link', { name: /Music Shows/ })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Recommended events' })).toBeNull();
     expect(api.requests).toHaveLength(0);
   });
 
-  it('shows signed-in users the featured carousel and a row of recommended events', async () => {
+  it('shows signed-in users a row of real, bookable recommended events', async () => {
     signInAs();
     fakeApi({
       'GET /api/events/search': {
@@ -25,11 +25,9 @@ describe('Landing page', () => {
     });
     renderApp('/');
 
-    expect(await screen.findByRole('region', { name: 'Featured events' })).toBeInTheDocument();
-    const recommended = screen.getByRole('region', { name: 'Recommended events' });
+    const recommended = await screen.findByRole('region', { name: 'Recommended events' });
     expect(await within(recommended).findByRole('article', { name: 'DevConf' })).toBeInTheDocument();
     expect(within(recommended).getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/events');
-    expect(screen.getByRole('region', { name: 'Browse by category' })).toBeInTheDocument();
   });
 
   it('scrolls the recommended row with its arrow buttons', async () => {
@@ -50,13 +48,13 @@ describe('Landing page', () => {
     expect(scrollBy.mock.calls[0][0].behavior).toBe('smooth');
   });
 
-  it('opens the events list filtered to a category from its tile', async () => {
+  it('opens the events list filtered to a category from a live events card', async () => {
     signInAs();
     const api = fakeApi({ 'GET /api/events/search': { body: aPage([anEvent()]) } });
     renderApp('/');
 
-    const tiles = await screen.findByRole('region', { name: 'Browse by category' });
-    await userEvent.click(within(tiles).getByRole('link', { name: 'Sports' }));
+    const liveEvents = await screen.findByRole('region', { name: 'The Best of Live Events' });
+    await userEvent.click(within(liveEvents).getByRole('link', { name: /Sports Screenings/ }));
 
     expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
     expect(screen.getByLabelText('Category')).toHaveValue('SPORTS');
@@ -69,7 +67,7 @@ describe('Landing page', () => {
     const api = fakeApi({ 'GET /api/events/search': { body: aPage([anEvent()]) } });
     renderApp('/');
 
-    await userEvent.type(screen.getByLabelText('Search for events'), 'rock');
+    await userEvent.type(await screen.findByRole('combobox', { name: 'Search for events' }), 'rock');
     await userEvent.click(screen.getByRole('button', { name: 'Search events' }));
 
     expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
