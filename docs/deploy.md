@@ -69,3 +69,26 @@ After setting `VITE_API_URL`, trigger a redeploy so the value is baked into the 
    responds.
 3. If sign-in fails with a CORS error in the browser console, set the backend `CORS_ORIGIN` to the
    exact Vercel URL and restart the backend.
+
+## 4. Keep the backend awake (Render free tier)
+
+Render's free tier sleeps a service after ~15 minutes with no traffic, so the first request after a
+quiet spell waits ~50 seconds for a cold start. The repo includes a scheduled GitHub Action,
+`.github/workflows/keep-backend-awake.yml`, that pings the public health endpoint every 10 minutes
+from outside Render, which keeps it warm. (A ping from inside the app cannot work: Render freezes the
+process when it sleeps, timers and all.)
+
+To turn it on, after the backend is live:
+
+1. GitHub repo → **Settings → Secrets and variables → Actions → Variables → New repository variable**.
+2. Name `BACKEND_HEALTH_URL`, value `https://your-backend.onrender.com/api/health`.
+
+Until the variable is set, the workflow runs but does nothing. Once set, check the **Actions** tab:
+each run should log `-> 200`. You can also trigger it by hand there with "Run workflow".
+
+Worth knowing:
+- Keeping it always awake uses roughly 720 of Render's 750 free instance-hours per month, which fits
+  one service. A second always-on free service would exceed the allowance.
+- GitHub pauses scheduled workflows after 60 days without repo activity; any push resets that.
+- A hosted uptime pinger (UptimeRobot, cron-job.org) pointed at the same `/api/health` URL is a fine
+  alternative or backup.

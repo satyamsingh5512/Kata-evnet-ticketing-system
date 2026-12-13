@@ -1,0 +1,55 @@
+name: Keep backend awake
+
+# Render's free tier sleeps a web service after ~15 minutes with no traffic, and the first request
+# after that takes ~50 seconds to cold-start. A self-ping from inside the app cannot prevent this:
+# when Render suspends the process, its own timers freeze too. So the ping must come from outside.
+# This workflow is that outside pinger. It hits the public health endpoint every 10 minutes, which
+# keeps the service warm so real sign-ins never wait on a cold start.
+#
+# Setup (once, after the backend is deployed):
+#   GitHub repo -> Settings -> Secrets and variables -> Actions -> Variables -> New repository variable
+#   Name:  BACKEND_HEALTH_URL
+#   Value: https://your-backend.onrender.com/api/health
+#
+# Notes:
+# - The health URL is not secret, so it is a plain variable, not a secret.
+# - GitHub may delay scheduled runs by a few minutes under load, so 10 minutes gives margin under
+#   the 15-minute sleep window.
+# - GitHub disables scheduled workflows after 60 days with no repo activity; any push resets that.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {} # lets you run it by hand from the Actions tab
+
+# If one run overruns, don't pile up a second.
+concurrency:
+  group: keep-awake
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping the health endpoint
+        env:
+          HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "BACKEND_HEALTH_URL is not set. Add it as a repository variable (see the comment"
+            echo "at the top of this workflow) and this job will start keeping the backend awake."
+            exit 0
+          fi
+          # Retry a few times: the very first hit after a sleep may cold-start and be slow.
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 "$HEALTH_URL" || echo 000)
+            echo "Attempt $attempt: $HEALTH_URL -> $code"
+            if [ "$code" = "200" ]; then
+              echo "Backend is awake and healthy."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "Health check did not return 200 after 3 attempts."
+          exit 1
