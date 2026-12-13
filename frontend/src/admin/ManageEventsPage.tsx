@@ -37,7 +37,7 @@ export function ManageEventsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-5xl font-bold uppercase">Manage events</h1>
+        <h1 className="text-2xl font-bold">Manage events</h1>
         <Button variant="primary" onClick={() => setOpenDialog({ kind: 'create' })}>
           New event
         </Button>
@@ -91,9 +91,9 @@ interface EventsTableProps {
 function EventsTable({ events, onEdit, onAddSeats, onDelete }: EventsTableProps) {
   return (
     // Scrolls inside its own box on narrow screens so the page itself never scrolls sideways.
-    <div className="overflow-x-auto rounded-md border-2 border-ink bg-card">
+    <div className="overflow-x-auto rounded-xl bg-card shadow-ticket">
       <table className="w-full min-w-[44rem] text-left">
-        <thead className="border-b-2 border-ink font-display text-lg uppercase">
+        <thead className="border-b border-line text-sm font-semibold text-ink-muted">
           <tr>
             <th scope="col" className="px-4 py-3">Event</th>
             <th scope="col" className="px-4 py-3">Code</th>

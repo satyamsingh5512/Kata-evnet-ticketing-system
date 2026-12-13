@@ -3,9 +3,13 @@ import { Link } from 'react-router';
 // Text logo until there is a real mark (see DESIGN.md).
 export function Brand() {
   return (
-    <Link to="/" className="inline-flex items-center gap-2 font-display text-2xl font-bold uppercase tracking-wide">
-      <span aria-hidden="true" className="inline-block h-5 w-3 rounded-sm border-2 border-r-0 border-dashed border-stamp" />
-      Box Office
+    <Link to="/" className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight text-ink">
+      <span aria-hidden="true" className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-stamp text-base text-white">
+        B
+      </span>
+      <span>
+        box<span className="text-stamp">office</span>
+      </span>
     </Link>
   );
 }

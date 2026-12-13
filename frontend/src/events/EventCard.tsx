@@ -1,6 +1,14 @@
 import { type ReactNode, useId } from 'react';
-import type { TicketedEvent } from '../api/types';
+import type { EventCategory, TicketedEvent } from '../api/types';
 import { formatCategory, formatPrice, formatSeatsLeft, toStubDate } from '../lib/format';
+
+// Events have no images yet, so each category gets its own gradient as poster art.
+export const categoryArtClasses: Record<EventCategory, string> = {
+  CONCERT: 'from-fuchsia-800 via-rose-600 to-orange-400',
+  CONFERENCE: 'from-slate-900 via-sky-800 to-cyan-500',
+  SPORTS: 'from-emerald-900 via-emerald-700 to-lime-500',
+  THEATRE: 'from-stone-900 via-red-900 to-amber-600',
+};
 
 interface EventCardProps {
   event: TicketedEvent;
@@ -12,43 +20,44 @@ export function EventCard({ event, actions }: EventCardProps) {
   const stub = toStubDate(event.startsAt);
 
   return (
-    <article aria-labelledby={headingId} className="flex rounded-md border-2 border-ink bg-card shadow-ticket">
-      <TicketStub>
-        <time dateTime={event.startsAt} className="flex flex-col items-center leading-none">
-          <span className="font-display text-lg font-semibold uppercase">{stub.month}</span>
-          <span className="font-display text-5xl font-bold">{stub.day}</span>
-          <span className="mt-1 text-sm text-ink-muted">
-            {stub.weekday}, {stub.time}
+    <article aria-labelledby={headingId} className="group flex h-full flex-col gap-2">
+      <div className="overflow-hidden rounded-xl shadow-ticket transition-transform group-hover:-translate-y-1">
+        <div
+          className={`relative flex aspect-[4/5] flex-col justify-between bg-linear-to-br p-3 text-white ${categoryArtClasses[event.category]}`}
+        >
+          <span className="self-start rounded bg-black/40 px-2 py-0.5 text-xs font-semibold">
+            {formatCategory(event.category)}
           </span>
-        </time>
-      </TicketStub>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-ink-muted">{formatCategory(event.category)}</p>
-          <h2 id={headingId} className="font-display text-3xl font-bold uppercase leading-tight break-words">
+          <p aria-hidden="true" className="line-clamp-3 text-2xl leading-tight font-bold break-words drop-shadow">
             {event.name}
-          </h2>
-          <p className="text-ink-muted">{event.venue}</p>
-        </div>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-3">
-          <p>
-            <span className="font-display text-2xl font-bold">{formatPrice(event.priceInCents)}</span>
-            <span className="ml-3 text-sm font-semibold">{formatSeatsLeft(event.seatsAvailable)}</span>
           </p>
-          {actions}
         </div>
+        <time dateTime={event.startsAt} className="block bg-black px-3 py-1.5 text-sm text-white">
+          {stub.weekday}, {stub.day} {stub.month} · {stub.time}
+        </time>
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-1 px-0.5">
+        <h2 id={headingId} className="text-lg leading-snug font-semibold break-words">
+          {event.name}
+        </h2>
+        <p className="text-sm text-ink-muted">{event.venue}</p>
+        <p className="text-sm">
+          <span className="font-semibold">{formatPrice(event.priceInCents)}</span>
+          <span className="ml-2 text-ink-muted">{formatSeatsLeft(event.seatsAvailable)}</span>
+        </p>
+        {actions && <div className="mt-auto pt-2">{actions}</div>}
       </div>
     </article>
   );
 }
 
-// The date stub on the left, split off by a dashed perforation with a notch at each end.
+// The date stub on the left of a ticket, split off by a dashed perforation with a notch at each end.
 export function TicketStub({ children }: { children: ReactNode }) {
   return (
     <div className="relative flex w-24 shrink-0 items-center justify-center border-r-2 border-dashed border-line px-2 py-4 sm:w-28">
-      <span aria-hidden="true" className="absolute -top-0.5 -right-2.5 h-3 w-5 rounded-b-full border-2 border-t-0 border-ink bg-paper" />
-      <span aria-hidden="true" className="absolute -bottom-0.5 -right-2.5 h-3 w-5 rounded-t-full border-2 border-b-0 border-ink bg-paper" />
+      <span aria-hidden="true" className="absolute -top-px -right-2.5 h-3 w-5 rounded-b-full border border-t-0 border-line bg-paper" />
+      <span aria-hidden="true" className="absolute -bottom-px -right-2.5 h-3 w-5 rounded-t-full border border-b-0 border-line bg-paper" />
       {children}
     </div>
   );

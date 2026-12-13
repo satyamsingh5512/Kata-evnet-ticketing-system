@@ -27,13 +27,13 @@ export function BookingProposalCard({ proposal, onCancel, onBooked }: BookingPro
   });
 
   return (
-    <section aria-label="Booking proposal" className="flex overflow-hidden rounded-md border-2 border-ink bg-card shadow-ticket">
+    <section aria-label="Booking proposal" className="flex overflow-hidden rounded-xl bg-card shadow-ticket">
       <TicketStub>
         <span className="font-display text-center text-lg font-bold uppercase leading-tight">Review<br />first</span>
       </TicketStub>
       <div className="min-w-0 flex-1 p-4 sm:p-5">
         <p className="text-sm font-semibold uppercase tracking-wider text-stamp">No seats held yet</p>
-        <h3 className="font-display text-3xl font-bold uppercase">{event.name}</h3>
+        <h3 className="text-2xl font-bold">{event.name}</h3>
         <p className="text-ink-muted">{event.venue}, {formatDateTime(event.startsAt)}</p>
         <dl className="mt-4 grid grid-cols-2 gap-3 border-y-2 border-dashed border-line py-3 sm:grid-cols-3">
           <div><dt className="text-sm text-ink-muted">Tickets</dt><dd className="font-semibold">{tickets}</dd></div>

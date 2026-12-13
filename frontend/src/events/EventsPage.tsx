@@ -37,7 +37,6 @@ export function EventsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-5xl font-bold uppercase">Upcoming events</h1>
       {confirmation && <Alert tone="success">{confirmation}</Alert>}
       <FeaturedEventsCarousel
         onBook={(event) => {
@@ -45,6 +44,7 @@ export function EventsPage() {
           setEventToBook(event);
         }}
       />
+      <h1 className="text-2xl font-bold">Upcoming events</h1>
       <EventFiltersForm onSearch={search} />
       <EventResults
         query={eventsQuery}
@@ -84,7 +84,7 @@ function EventResults({ query, isFiltered, onPageChange, onBook }: EventResultsP
 
   return (
     <>
-      <ul className="grid gap-5 lg:grid-cols-2">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {items.map((event) => (
           <li key={event.id}>
             <EventCard event={event} actions={<BookButton event={event} onBook={() => onBook(event)} />} />

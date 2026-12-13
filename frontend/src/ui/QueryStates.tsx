@@ -3,7 +3,7 @@ import { Button } from './Button';
 
 export function LoadingState({ label }: { label: string }) {
   return (
-    <p role="status" className="py-12 text-center font-display text-2xl uppercase text-ink-muted">
+    <p role="status" className="py-12 text-center text-lg text-ink-muted">
       {label}
     </p>
   );
@@ -11,7 +11,7 @@ export function LoadingState({ label }: { label: string }) {
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-md border-2 border-dashed border-line px-6 py-12 text-center text-lg text-ink-muted">
+    <div className="rounded-xl border-2 border-dashed border-line bg-card px-6 py-12 text-center text-lg text-ink-muted">
       {children}
     </div>
   );

@@ -23,7 +23,7 @@ export function MyBookingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-5xl font-bold uppercase">My bookings</h1>
+      <h1 className="text-2xl font-bold">My bookings</h1>
       {bookingsQuery.isPending && <LoadingState label="Loading your bookings" />}
       {bookingsQuery.isError && (
         <ErrorState

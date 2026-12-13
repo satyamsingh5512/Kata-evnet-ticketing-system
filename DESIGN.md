@@ -1,59 +1,52 @@
 # Design direction: Box Office
 
 Reading this as: a ticket booking web app for people buying seats to concerts, talks, matches and
-plays, in a printed-ticket style, dial **ENERGY 2 / RHYTHM 1 / MOTION 1**.
+plays. The layout follows the familiar pattern of Indian ticketing sites (white top bar, dark
+navigation strip, wide hero banner, a grid of poster tiles) with its own brand, colours and artwork.
+No logos, images or code from any other site are used.
 
 Status: proposed by Kiro, not yet confirmed by the product owner. Change anything here and the UI
 follows it.
 
 ## Identity
-The app should feel like a box office counter, not a dashboard. The thing people are buying is a
-ticket, so the main surfaces look like one.
-
-**Identity motif: the ticket stub.** Each event card has a date stub on the left, split from the
-details by a dashed perforation line with two notches. Bookings use the same stub. Nothing else in
-the app uses this shape, so it stays special.
+- **Header**: white bar with the text logo and the signed-in user, then a dark `night` strip with the
+  main navigation. Login and register pages show the same header so every page starts the same way.
+- **Hero**: the featured carousel is a wide dark banner at the top of Events.
+- **Poster tiles**: each event is a portrait tile. Events have no images yet, so the poster art is a
+  gradient per category with the event name on it, and a black strip below it carries the date.
+- **Ticket stub**: bookings and assistant proposals keep the date stub with a dashed perforation,
+  because those are the tickets the user already holds.
 
 ## Typography
-| Role | Face | Why |
-|---|---|---|
-| Display: event names, dates on the stub, prices, page titles | Barlow Condensed 600/700, often upper-case | Condensed type is what printed tickets and venue boards use. It also fits long event names on mobile. |
-| Body: everything else | Source Sans 3 400/600 | Plain and very readable at small sizes in forms and lists. |
-
-Both are self-hosted through Fontsource, so there are no third-party requests.
+Source Sans 3 at 400, 600 and 700 for everything, self-hosted through Fontsource. Sentence case, no
+upper-case headings. Page titles are 24px bold.
 
 ## Colour
 | Token | Value | Use |
 |---|---|---|
-| `paper` | `#F6F1E7` | Page background. Warm off-white like ticket card stock. |
-| `card` | `#FFFDF8` | Ticket and form surfaces. |
-| `ink` | `#1C1A17` | Text and borders. 15.4:1 on paper. |
-| `ink-muted` | `#5C564D` | Secondary text. 6.5:1 on paper. |
-| `line` | `#D9D0BF` | Dividers and the perforation. Decorative only, never text. |
-| `stamp` | `#B8311B` | The one accent: primary actions (Book, Create) and the sold-out stamp. White text on it is 6.0:1; as text on paper it is 5.3:1. |
-| `ok` | `#2F6B3A` | Confirmed status. 6.3:1 on card. |
+| `paper` | `#F2F2F4` | Page background. |
+| `card` | `#FFFFFF` | Tiles, forms, dialogs. |
+| `ink` | `#222222` | Text. |
+| `ink-muted` | `#666666` | Secondary text. 5.7:1 on white. |
+| `line` | `#E2E2E6` | Borders and dividers. Decorative only, never text. |
+| `night` | `#2B2D3A` | Navigation strip, hero banner, footer. |
+| `stamp` | `#D32F4F` | The one accent: primary actions (Book, Log out, Create) and blocker labels. White text on it is 4.9:1. |
+| `ok` | `#2F6B3A` | Confirmed status. |
 
-One accent only. Errors use `stamp` text plus an icon-free message in words, never colour alone.
-Light theme only; there is no theme toggle, so there is one theme to get right.
+Category gradients: concert fuchsia to orange, conference slate to cyan, sports green to lime,
+theatre dark red to amber. White text sits on the dark end of each.
 
 ## Shape, depth, motion
-- Corners: 6px on tickets, 4px on inputs and buttons. No pill buttons.
-- Depth: tickets get a 1px ink border and a hard 3px offset shadow in `line`, like a card resting on a
-  counter. Nothing else casts a shadow.
-- Motion: hover and focus states only, plus the dialog opening. All of it stops under
+- Corners: 12px on tiles, cards and dialogs; 8px on inputs and buttons.
+- Depth: a soft 1-3px shadow instead of borders.
+- Motion: tiles lift 4px on hover, carousel dots stretch for the active slide. All of it stops under
   `prefers-reduced-motion`.
 
 ## Layout
-- One focal point per page: the event list on Events, the booking list on My Bookings, the table on
-  Manage events.
-- Filters sit in a single row above the list on desktop and collapse behind a "Filters" toggle on
-  mobile.
-- Max content width 72rem. Tap targets at least 44px.
+- Max content width 80rem. Event grid has 2 columns on mobile, then 3, 4 and 5.
+- Filters sit in one row above the grid on desktop and collapse behind a "Filters" toggle on mobile.
+- Tap targets at least 44px.
 
 ## Copy
-Plain and short, in the voice of a helpful box office clerk: "2 seats left", "Sold out",
-"This show has started". No marketing lines, no invented numbers or testimonials. No em dashes.
-
-## Logo
-Text only: the word "Box Office" in Barlow Condensed with a small stub shape. Replace with a real
-mark when there is one.
+Plain and short: "2 seats left", "Sold out", "This show has started". No marketing lines, no invented
+numbers or testimonials. No em dashes.

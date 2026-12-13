@@ -58,7 +58,7 @@ export function EventFormDialog({ event, onClose, onSaved }: EventFormDialogProp
               id="event-category"
               value={values.category}
               onChange={(e) => update('category', e.target.value)}
-              className="min-h-11 rounded border-2 border-ink/70 bg-card px-2"
+              className="min-h-11 rounded-lg border border-line bg-card px-2"
             >
               {EVENT_CATEGORIES.map((category) => (
                 <option key={category} value={category}>

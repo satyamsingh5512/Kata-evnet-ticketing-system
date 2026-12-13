@@ -2,19 +2,20 @@
 
 /* Tokens from DESIGN.md. Tailwind turns each into utilities like bg-paper or text-stamp. */
 @theme {
-  --color-paper: #f6f1e7;
-  --color-card: #fffdf8;
-  --color-ink: #1c1a17;
-  --color-ink-muted: #5c564d;
-  --color-line: #d9d0bf;
-  --color-stamp: #b8311b;
-  --color-stamp-dark: #962613;
+  --color-paper: #f2f2f4;
+  --color-card: #ffffff;
+  --color-ink: #222222;
+  --color-ink-muted: #666666;
+  --color-line: #e2e2e6;
+  --color-stamp: #d32f4f;
+  --color-stamp-dark: #b0243f;
+  --color-night: #2b2d3a;
   --color-ok: #2f6b3a;
 
-  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-display: 'Source Sans 3', system-ui, sans-serif;
   --font-body: 'Source Sans 3', system-ui, sans-serif;
 
-  --shadow-ticket: 3px 3px 0 0 var(--color-line);
+  --shadow-ticket: 0 1px 3px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04);
 }
 
 @layer base {

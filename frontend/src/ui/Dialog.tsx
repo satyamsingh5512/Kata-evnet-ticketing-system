@@ -47,10 +47,10 @@ export function Dialog({ title, onClose, children }: DialogProps) {
         aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
         onMouseDown={(event) => event.stopPropagation()}
-        className="max-h-[90vh] w-full overflow-y-auto rounded-t-md border-2 border-ink bg-card p-6 shadow-ticket sm:max-w-lg sm:rounded-md"
+        className="max-h-[90vh] w-full overflow-y-auto rounded-t-xl bg-card p-6 shadow-ticket sm:max-w-lg sm:rounded-xl"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId} className="font-display text-3xl font-bold uppercase leading-tight">
+          <h2 id={titleId} className="text-2xl leading-tight font-bold">
             {title}
           </h2>
           <button

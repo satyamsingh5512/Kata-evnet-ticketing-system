@@ -56,12 +56,12 @@ export function AssistantPage() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
       <section className="min-w-0">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-stamp">Gemini, with guarded tools</p>
-        <h1 className="font-display text-5xl font-bold uppercase">Booking assistant</h1>
+        <h1 className="text-2xl font-bold">Booking assistant</h1>
         <p className="mt-2 max-w-2xl text-ink-muted">
           Ask for real events and prices. The assistant can prepare a booking, but only your Confirm booking click can buy tickets.
         </p>
 
-        <div className="mt-6 rounded-md border-2 border-ink bg-card p-4 shadow-ticket sm:p-6">
+        <div className="mt-6 rounded-xl bg-card p-4 shadow-ticket sm:p-6">
           {messages.length === 0 ? (
             <EmptyState>No messages yet.</EmptyState>
           ) : (
@@ -94,7 +94,7 @@ export function AssistantPage() {
               value={draft}
               disabled={assistant.isPending}
               onChange={(event) => setDraft(event.target.value)}
-              className="mt-1 w-full resize-y rounded border-2 border-ink/70 bg-card px-3 py-2"
+              className="mt-1 w-full resize-y rounded-lg border border-line bg-card px-3 py-2"
             />
             <div className="mt-3 flex justify-end">
               <Button type="submit" variant="primary" disabled={assistant.isPending || !draft.trim()}>Send</Button>
@@ -104,7 +104,7 @@ export function AssistantPage() {
       </section>
 
       <aside aria-label="Assistant suggestions" className="min-w-0">
-        <h2 className="font-display text-2xl font-bold uppercase">Try asking</h2>
+        <h2 className="text-lg font-bold">Try asking</h2>
         <div className="mt-3 flex flex-col gap-2">
           {STARTERS.map((starter) => (
             <Button key={starter} className="justify-start text-left" onClick={() => submit(starter)} disabled={assistant.isPending}>
@@ -128,7 +128,7 @@ export function AssistantPage() {
         )}
         {events && events.length > 0 && !proposal && (
           <section aria-labelledby="assistant-results" className="mt-6">
-            <h2 id="assistant-results" className="font-display text-3xl font-bold uppercase">Events from this answer</h2>
+            <h2 id="assistant-results" className="text-xl font-bold">Events from this answer</h2>
             <ul className="mt-4 grid gap-4 lg:grid-cols-2">
               {events.map((event) => <li key={event.id}><EventCard event={event} /></li>)}
             </ul>

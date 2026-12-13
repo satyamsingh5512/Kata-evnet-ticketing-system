@@ -19,18 +19,18 @@ export function BookingTicket({ booking, canCancel, onCancel }: BookingTicketPro
   return (
     <article
       aria-labelledby={headingId}
-      className={`flex rounded-md border-2 bg-card ${isCancelled ? 'border-line text-ink-muted' : 'border-ink shadow-ticket'}`}
+      className={`flex rounded-xl bg-card shadow-ticket ${isCancelled ? 'text-ink-muted opacity-75' : ''}`}
     >
       <TicketStub>
         <time dateTime={event.startsAt} className="flex flex-col items-center leading-none">
-          <span className="font-display text-lg font-semibold uppercase">{stub.month}</span>
-          <span className="font-display text-5xl font-bold">{stub.day}</span>
+          <span className="text-sm font-semibold">{stub.month}</span>
+          <span className="text-4xl font-bold">{stub.day}</span>
           <span className="mt-1 text-sm">{stub.time}</span>
         </time>
       </TicketStub>
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 id={headingId} className={`font-display text-3xl font-bold uppercase leading-tight break-words ${isCancelled ? 'line-through' : ''}`}>
+          <h2 id={headingId} className={`text-xl leading-tight font-bold break-words ${isCancelled ? 'line-through' : ''}`}>
             {event.name}
           </h2>
           <p>{event.venue}</p>
@@ -52,7 +52,7 @@ export function BookingTicket({ booking, canCancel, onCancel }: BookingTicketPro
 function StatusStamp({ isCancelled }: { isCancelled: boolean }) {
   return (
     <span
-      className={`rounded border-2 px-2 font-display text-lg font-bold uppercase ${
+      className={`rounded border px-2 text-sm font-semibold ${
         isCancelled ? 'border-ink-muted text-ink-muted' : 'border-ok text-ok'
       }`}
     >

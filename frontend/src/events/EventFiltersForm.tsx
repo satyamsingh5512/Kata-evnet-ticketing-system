@@ -25,7 +25,7 @@ export function EventFiltersForm({ onSearch }: EventFiltersFormProps) {
   }
 
   return (
-    <form role="search" onSubmit={handleSubmit} className="rounded-md border-2 border-ink bg-card p-4">
+    <form role="search" onSubmit={handleSubmit} className="rounded-xl bg-card p-4 shadow-ticket">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <TextField
           label="Event name"
@@ -64,7 +64,7 @@ export function EventFiltersForm({ onSearch }: EventFiltersFormProps) {
             id="filter-category"
             value={draft.category}
             onChange={(event) => update('category', event.target.value)}
-            className="min-h-11 rounded border-2 border-ink/70 bg-card px-2"
+            className="min-h-11 rounded-lg border border-line bg-card px-2"
           >
             <option value="">All</option>
             {EVENT_CATEGORIES.map((category) => (
