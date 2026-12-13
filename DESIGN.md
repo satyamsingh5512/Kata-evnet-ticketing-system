@@ -12,8 +12,10 @@ follows it.
 - **Header**: white bar with the text logo and the signed-in user, then a dark `night` strip with the
   main navigation. Login and register pages show the same header so every page starts the same way.
 - **Hero**: the featured carousel is a wide dark banner at the top of Events.
-- **Poster tiles**: each event is a portrait tile. Events have no images yet, so the poster art is a
-  gradient per category with the event name on it, and a black strip below it carries the date.
+- **Poster tiles**: each event is a portrait tile with a photo for its category (three CC0 StockSnap
+  photos per category, picked by event id so a tile keeps its photo). A dark gradient sits over the
+  photo so the white name stays readable, and a black strip below it carries the date. The category
+  gradient shows while the photo loads. Credits are in `frontend/public/images/events/CREDITS.md`.
 - **Ticket stub**: bookings and assistant proposals keep the date stub with a dashed perforation,
   because those are the tickets the user already holds.
 

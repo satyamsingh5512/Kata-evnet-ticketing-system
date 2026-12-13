@@ -9,6 +9,7 @@ import { BookingDialog } from '../events/BookingDialog';
 import { categoryLinks } from '../events/categoryLinks';
 import { categoryArtClasses, EventCard } from '../events/EventCard';
 import { FeaturedEventsCarousel } from '../events/FeaturedEventsCarousel';
+import { categoryImage } from '../events/eventImages';
 import { emptyFilters } from '../events/filters';
 import { errorMessage } from '../lib/errors';
 import { Alert } from '../ui/Alert';
@@ -26,10 +27,8 @@ function VisitorHome() {
   return (
     <div className="flex flex-col gap-10">
       <section className="relative overflow-hidden rounded-xl bg-night px-6 py-12 text-white shadow-ticket sm:px-10 sm:py-16">
-        <div
-          aria-hidden="true"
-          className="absolute inset-y-0 right-0 hidden w-1/2 bg-linear-to-l from-stamp/70 via-fuchsia-800/40 to-transparent md:block"
-        />
+        <img src={categoryImage('CONCERT', 2)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-night via-night/85 to-night/20" />
         <div className="relative max-w-xl">
           <p className="text-xs font-semibold tracking-widest text-white/60">CONCERTS · CONFERENCES · SPORTS · THEATRE</p>
           <h1 className="mt-2 text-4xl leading-tight font-bold sm:text-5xl">Live events, booked in a minute</h1>
@@ -144,9 +143,11 @@ function CategoryTiles() {
           <li key={link.category}>
             <Link
               to={link.href}
-              className={`flex aspect-[4/3] items-end rounded-xl bg-linear-to-br p-4 text-2xl font-bold text-white shadow-ticket transition-transform hover:-translate-y-1 ${categoryArtClasses[link.category]}`}
+              className={`relative flex aspect-[4/3] items-end overflow-hidden rounded-xl bg-linear-to-br p-4 text-2xl font-bold text-white shadow-ticket transition-transform hover:-translate-y-1 ${categoryArtClasses[link.category]}`}
             >
-              {link.label}
+              <img src={categoryImage(link.category)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
+              <span className="relative">{link.label}</span>
             </Link>
           </li>
         ))}

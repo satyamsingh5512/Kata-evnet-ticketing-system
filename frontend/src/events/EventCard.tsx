@@ -1,8 +1,9 @@
 import { type ReactNode, useId } from 'react';
 import type { EventCategory, TicketedEvent } from '../api/types';
 import { formatCategory, formatPrice, formatSeatsLeft, toStubDate } from '../lib/format';
+import { eventImage } from './eventImages';
 
-// Events have no images yet, so each category gets its own gradient as poster art.
+// Shown under the photo while it loads, and instead of it if it fails.
 export const categoryArtClasses: Record<EventCategory, string> = {
   CONCERT: 'from-fuchsia-800 via-rose-600 to-orange-400',
   CONFERENCE: 'from-slate-900 via-sky-800 to-cyan-500',
@@ -22,13 +23,13 @@ export function EventCard({ event, actions }: EventCardProps) {
   return (
     <article aria-labelledby={headingId} className="group flex h-full flex-col gap-2">
       <div className="overflow-hidden rounded-xl shadow-ticket transition-transform group-hover:-translate-y-1">
-        <div
-          className={`relative flex aspect-[4/5] flex-col justify-between bg-linear-to-br p-3 text-white ${categoryArtClasses[event.category]}`}
-        >
-          <span className="self-start rounded bg-black/40 px-2 py-0.5 text-xs font-semibold">
+        <div className={`relative flex aspect-[4/5] flex-col justify-between bg-linear-to-br p-3 text-white ${categoryArtClasses[event.category]}`}>
+          <img src={eventImage(event)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-black/10" />
+          <span className="relative self-start rounded bg-black/50 px-2 py-0.5 text-xs font-semibold">
             {formatCategory(event.category)}
           </span>
-          <p aria-hidden="true" className="line-clamp-3 text-2xl leading-tight font-bold break-words drop-shadow">
+          <p aria-hidden="true" className="relative line-clamp-3 text-2xl leading-tight font-bold break-words drop-shadow">
             {event.name}
           </p>
         </div>

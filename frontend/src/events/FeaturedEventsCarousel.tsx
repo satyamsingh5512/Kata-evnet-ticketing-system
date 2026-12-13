@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from '../ui/QueryStates';
 import { fetchEvents } from './api';
 import { BookButton } from './BookButton';
 import { categoryArtClasses } from './EventCard';
+import { eventImage } from './eventImages';
 import { emptyFilters } from './filters';
 
 const ROTATION_MS = 6_000;
@@ -143,10 +144,9 @@ function FeaturedArtwork({ event }: { event: TicketedEvent }) {
     <div
       className={`relative flex min-h-56 flex-col justify-between overflow-hidden rounded-lg bg-linear-to-br p-5 ${categoryArtClasses[event.category]}`}
     >
-      <span className="self-start rounded bg-black/40 px-2 py-0.5 text-sm font-semibold">{category}</span>
-      <p aria-hidden="true" className="absolute -right-2 top-6 max-w-[85%] text-right text-7xl leading-[0.85] font-bold text-white/15">
-        {category}
-      </p>
+      <img src={eventImage(event)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-black/20" />
+      <span className="relative self-start rounded bg-black/50 px-2 py-0.5 text-sm font-semibold">{category}</span>
       <time dateTime={event.startsAt} className="relative mt-auto">
         <span className="block text-5xl leading-none font-bold">{stub.day}</span>
         <span className="text-lg font-semibold">

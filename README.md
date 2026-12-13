@@ -33,7 +33,8 @@ tests that fire 30 bookings at 10 seats at the same moment to prove it.
 | ![Admin table with edit, add seats and delete](docs/screenshots/admin-manage-events.png) | ![Admin form for a new event](docs/screenshots/admin-new-event.png) |
 
 The screenshots are taken by the Playwright journey (`npm run test:e2e`). Events whose code starts
-with `DEMO-` are made-up sample data from `npm run seed:demo -w backend`.
+with `DEMO-` are made-up sample data from `npm run seed:demo -w backend`. Event photos are CC0 images
+from StockSnap, credited in `frontend/public/images/events/CREDITS.md`.
 
 ## Running it locally
 
