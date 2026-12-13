@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Link } from 'react-router';
 import { formatVotes, type Movie, placeholderImage } from './catalog';
 import { LazyImage } from './LazyImage';
 
@@ -7,7 +8,7 @@ export function MovieCard({ movie, tone = 'light' }: { movie: Movie; tone?: 'lig
   const isDark = tone === 'dark';
 
   return (
-    <article aria-labelledby={headingId} className="group">
+    <article aria-labelledby={headingId} className="group relative">
       <div className="relative aspect-[2/3] overflow-hidden rounded-lg shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:scale-[1.02] group-hover:shadow-xl">
         <LazyImage
           src={placeholderImage(movie.id, 400, 600)}
@@ -24,7 +25,9 @@ export function MovieCard({ movie, tone = 'light' }: { movie: Movie; tone?: 'lig
         </p>
       </div>
       <h3 id={headingId} className={`mt-2 line-clamp-2 leading-snug font-semibold ${isDark ? 'text-white' : ''}`}>
-        {movie.title}
+        <Link to={`/movies/${movie.id}`} viewTransition className="after:absolute after:inset-0 after:content-['']">
+          {movie.title}
+        </Link>
       </h3>
       <p className={`text-sm ${isDark ? 'text-white/70' : 'text-ink-muted'}`}>{movie.genres.join('/')}</p>
     </article>

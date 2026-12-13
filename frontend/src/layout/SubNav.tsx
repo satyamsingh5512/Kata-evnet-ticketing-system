@@ -3,15 +3,19 @@ import { useAuth } from '../auth/AuthContext';
 
 export const DISCOVER_LINKS = [
   { label: 'Movies', to: '/movies' },
-  { label: 'Stream', to: '/#stream' },
+  { label: 'Stream', to: '/stream' },
   { label: 'Events', to: '/events' },
   { label: 'Plays', to: '/events?category=THEATRE' },
   { label: 'Sports', to: '/events?category=SPORTS' },
   { label: 'Activities', to: '/#activities' },
 ];
 
-// These are not built yet, so they point at the Help column in the footer rather than nowhere.
-export const BUSINESS_LINKS = ['List your show', 'Corporates', 'Offers', 'Gift Cards'];
+export const BUSINESS_LINKS = [
+  { label: 'List your show', to: '/list-your-show' },
+  { label: 'Corporates', to: '/corporates' },
+  { label: 'Offers', to: '/offers' },
+  { label: 'Gift Cards', to: '/gift-cards' },
+];
 
 const linkClass = 'inline-flex min-h-10 items-center text-sm text-white/80 transition hover:text-white';
 const activeLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -53,10 +57,17 @@ export function SubNav() {
               <span aria-hidden="true" className="h-4 w-px bg-white/20" />
             </>
           )}
-          {BUSINESS_LINKS.map((label) => (
-            <a key={label} href="#help" className="hidden min-h-10 items-center text-xs text-white/70 hover:text-white lg:inline-flex">
-              {label}
-            </a>
+          {BUSINESS_LINKS.map((link) => (
+            <NavLink
+              key={link.label}
+              to={link.to}
+              viewTransition
+              className={({ isActive }) =>
+                `hidden min-h-10 items-center text-xs lg:inline-flex ${isActive ? 'text-white' : 'text-white/70 hover:text-white'}`
+              }
+            >
+              {link.label}
+            </NavLink>
           ))}
         </span>
       </nav>
@@ -77,7 +88,7 @@ export function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
   return (
     <nav id="mobile-menu" aria-label="Mobile menu" className="slide-in border-t border-line bg-card px-4 pb-4 md:hidden">
       <ul className="flex flex-col">
-        {[...DISCOVER_LINKS, ...accountLinks].map((link) => (
+        {[...DISCOVER_LINKS, ...BUSINESS_LINKS, ...accountLinks].map((link) => (
           <li key={link.label}>
             <Link to={link.to} onClick={onNavigate} className="flex min-h-11 items-center border-b border-line text-base">
               {link.label}

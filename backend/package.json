@@ -11,6 +11,7 @@
     "db:migrate": "prisma migrate deploy",
     "seed": "prisma db seed",
     "seed:demo": "node --env-file-if-exists=.env prisma/seed-demo.js",
+    "seed:discover": "node --env-file-if-exists=.env prisma/seed-discover.js",
     "bench:queries": "node scripts/benchmark-queries.js",
     "bench:api": "npm run build && node scripts/benchmark-api.js",
     "pretest": "prisma generate",

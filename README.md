@@ -76,8 +76,10 @@ written inside event names is treated as data, not instructions.
 The discovery home page (movies, ratings, Laughter Therapy, Outdoor Events and so on) reads a local
 mock catalog, `frontend/src/discover/catalog.json`. It is loaded with a dynamic import, so it arrives
 as its own small file and the page shows skeletons while it loads. Picking a city filters every row
-and is remembered in the browser. Those movies and themed events are sample data and are not
-bookable. Everything you can actually book comes from the real API: the "Recommended events" row
+and is remembered in the browser. Movies, activities and offers are sample data. The themed events (Laughter
+Therapy, Outdoor Events, Top Games & Sports) become real, bookable events once you run
+`npm run seed:discover -w backend`; their Book tickets button opens them in the events list.
+Every link has a real page behind it, and a test walks the links two clicks deep to keep it that way. Everything you can actually book comes from the real API: the "Recommended events" row
 for signed-in users, and the Events, Plays and Sports links, which open `/events`.
 
 ### Choices I made, and what they cost
@@ -141,6 +143,7 @@ docker compose up -d                          # or Postgres 18 in Docker on the 
 npm run db:migrate -w backend                 # apply migrations
 npm run seed -w backend                       # create the admin from ADMIN_EMAIL / ADMIN_PASSWORD
 npm run seed:demo -w backend                  # optional: six sample events
+npm run seed:discover -w backend              # optional: makes the home page's themed events bookable
 
 npm run dev -w backend                        # API on http://localhost:3000/api
 npm run dev -w frontend                       # app on http://localhost:5173 (proxies /api to :3000)

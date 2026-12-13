@@ -20,6 +20,8 @@ export interface Movie {
   votes: number;
   isPremiere: boolean;
   cities: string[];
+  synopsis: string;
+  durationMinutes: number;
 }
 
 export interface LiveCategory {
@@ -40,12 +42,23 @@ export interface DiscoverEvent {
   date: string;
   priceFrom: number;
   cities: string[];
+  category: 'CONCERT' | 'CONFERENCE' | 'SPORTS' | 'THEATRE';
+  description: string;
 }
 
 export interface Activity {
   id: string;
   label: string;
   imageSeed: string;
+  description: string;
+  places: { name: string; priceFrom: number }[];
+}
+
+export interface Offer {
+  id: string;
+  title: string;
+  detail: string;
+  code: string;
 }
 
 export interface Catalog {
@@ -55,6 +68,7 @@ export interface Catalog {
   liveCategories: LiveCategory[];
   events: DiscoverEvent[];
   activities: Activity[];
+  offers: Offer[];
 }
 
 export interface CitySelection {
@@ -115,4 +129,19 @@ export function formatVotes(votes: number): string {
 
 export function formatPriceFrom(rupees: number): string {
   return rupees === 0 ? 'Free' : `₹${rupees.toLocaleString('en-IN')} onwards`;
+}
+
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
+}
+
+// Movies that share a genre, best rated first, excluding the movie itself.
+export function similarMovies(catalog: Catalog, movie: Movie, city: string): Movie[] {
+  return catalog.movies
+    .filter((other) => other.id !== movie.id && other.cities.includes(city))
+    .filter((other) => other.genres.some((genre) => movie.genres.includes(genre)))
+    .sort((first, second) => second.rating - first.rating)
+    .slice(0, 10);
 }

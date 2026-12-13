@@ -5,7 +5,7 @@ import { LazyImage } from './LazyImage';
 
 const dateBadge = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-function formatDateBadge(isoDate: string): string {
+export function formatDateBadge(isoDate: string): string {
   // "Sat, 19 Dec": en-IN puts a comma after the weekday and none between day and month.
   return dateBadge.format(new Date(`${isoDate}T00:00:00Z`));
 }
@@ -15,7 +15,7 @@ export function EventCard({ event }: { event: DiscoverEvent }) {
   const headingId = useId();
 
   return (
-    <article aria-labelledby={headingId} className="group">
+    <article aria-labelledby={headingId} className="group relative">
       <div className="relative aspect-[2/3] overflow-hidden rounded-lg shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:scale-[1.02] group-hover:shadow-xl">
         <LazyImage src={placeholderImage(event.id, 400, 600)} alt="" className="transition-transform duration-700 group-hover:scale-105" />
         <span className="absolute inset-x-0 bottom-0 bg-black/85 px-2.5 py-1.5 text-sm font-medium text-white">
@@ -23,7 +23,9 @@ export function EventCard({ event }: { event: DiscoverEvent }) {
         </span>
       </div>
       <h3 id={headingId} className="mt-2 line-clamp-2 leading-snug font-semibold">
-        {event.title}
+        <Link to={`/experiences/${event.id}`} viewTransition className="after:absolute after:inset-0 after:content-['']">
+          {event.title}
+        </Link>
       </h3>
       <p className="text-sm text-ink-muted">{event.venue}</p>
       <p className="text-sm text-ink-muted">{formatPriceFrom(event.priceFrom)}</p>
