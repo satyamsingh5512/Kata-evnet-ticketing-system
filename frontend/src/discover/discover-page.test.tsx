@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { aPage, anEvent, fakeApi } from '../test/fake-api';
@@ -142,34 +142,43 @@ describe('Discovery landing page', () => {
 });
 
 describe('Hero carousel', () => {
+  afterEach(() => vi.useRealTimers());
+
+  // Fake timers, so autoplay only moves when the test advances the clock and a slow run cannot race it.
+  // fireEvent is synchronous, so it does not wait on the frozen clock the way userEvent would.
   it('moves with arrows and dots, plays on its own and can be paused', async () => {
     const { heroSlides } = await loadCatalog();
+    vi.useFakeTimers();
     render(
       <MemoryRouter>
-        <HeroCarousel slides={heroSlides} intervalMs={60} />
+        <HeroCarousel slides={heroSlides} intervalMs={4_000} />
       </MemoryRouter>,
     );
 
     const carousel = screen.getByRole('region', { name: 'Promotions' });
+    const press = (name: string) => fireEvent.click(within(carousel).getByRole('button', { name }));
     const currentDot = () => within(carousel).getByRole('button', { current: true });
     expect(currentDot()).toHaveAccessibleName('Go to slide 1');
 
-    await userEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }));
+    press('Next slide');
     expect(currentDot()).toHaveAccessibleName('Go to slide 2');
-    await userEvent.click(within(carousel).getByRole('button', { name: 'Go to slide 5' }));
+    press('Go to slide 5');
     expect(currentDot()).toHaveAccessibleName('Go to slide 5');
-    await userEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }));
+    press('Next slide');
     expect(currentDot()).toHaveAccessibleName('Go to slide 1');
 
-    // Rotation holds while the pointer is over it or focus is inside it, so move both away.
-    await userEvent.unhover(carousel);
-    act(() => (document.activeElement as HTMLElement | null)?.blur());
-    await waitFor(() => expect(currentDot()).toHaveAccessibleName('Go to slide 2'));
+    act(() => vi.advanceTimersByTime(4_000));
+    expect(currentDot()).toHaveAccessibleName('Go to slide 2');
 
-    await userEvent.click(within(carousel).getByRole('button', { name: 'Pause slideshow' }));
-    const pausedAt = currentDot().getAttribute('aria-label');
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(currentDot()).toHaveAttribute('aria-label', pausedAt);
+    // Rotation holds while the pointer is over the carousel.
+    fireEvent.mouseEnter(carousel);
+    act(() => vi.advanceTimersByTime(12_000));
+    expect(currentDot()).toHaveAccessibleName('Go to slide 2');
+    fireEvent.mouseLeave(carousel);
+
+    press('Pause slideshow');
+    act(() => vi.advanceTimersByTime(12_000));
+    expect(currentDot()).toHaveAccessibleName('Go to slide 2');
     expect(within(carousel).getByRole('button', { name: 'Play slideshow' })).toBeInTheDocument();
   });
 });

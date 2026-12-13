@@ -11,6 +11,8 @@ describe('Assistant rate limiting', () => {
   beforeAll(async () => {
     process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE = '2';
     ctx = await startTestApp();
+    // User emails restart per file, so clear rows another file may have left behind first.
+    await resetState(ctx);
     customer = await createUser(ctx);
     vi.spyOn(ctx.app.get<AssistantGateway>(ASSISTANT_GATEWAY), 'complete').mockResolvedValue(modelText('Here to help.'));
   });
