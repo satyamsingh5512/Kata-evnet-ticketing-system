@@ -39,7 +39,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-10 flex items-end justify-center bg-ink/50 sm:items-center sm:p-4" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-30 flex items-end justify-center bg-ink/50 sm:items-center sm:p-4" onMouseDown={onClose}>
       <div
         ref={panelRef}
         role="dialog"

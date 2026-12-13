@@ -17,7 +17,7 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-card shadow-ticket">
+      <header className="site-header sticky top-0 z-20 bg-card/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
           <Brand />
           <HeaderSearch />
@@ -46,24 +46,24 @@ export function AppLayout() {
         </div>
         <div className="bg-night">
           <nav aria-label="Main" className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 px-4">
-            <NavLink to="/events" end className={navLinkClass}>
+            <NavLink to="/events" end viewTransition className={navLinkClass}>
               Events
             </NavLink>
             {categoryLinks.map((link) => (
-              <Link key={link.category} to={link.href} className={categoryLinkClass}>
+              <Link key={link.category} to={link.href} viewTransition className={categoryLinkClass}>
                 {link.label}
               </Link>
             ))}
             {user && (
               <span className="flex flex-wrap gap-x-6 sm:ml-auto">
-                <NavLink to="/bookings" className={navLinkClass}>
+                <NavLink to="/bookings" viewTransition className={navLinkClass}>
                   My bookings
                 </NavLink>
-                <NavLink to="/assistant" className={navLinkClass}>
+                <NavLink to="/assistant" viewTransition className={navLinkClass}>
                   Assistant
                 </NavLink>
                 {isAdmin && (
-                  <NavLink to="/admin/events" className={navLinkClass}>
+                  <NavLink to="/admin/events" viewTransition className={navLinkClass}>
                     Manage events
                   </NavLink>
                 )}
@@ -87,7 +87,7 @@ function HeaderSearch() {
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const name = query.trim();
-    navigate(name ? `/events?name=${encodeURIComponent(name)}` : '/events');
+    navigate(name ? `/events?name=${encodeURIComponent(name)}` : '/events', { viewTransition: true });
   }
 
   return (

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import type { TicketedEvent } from '../api/types';
 import { errorMessage } from '../lib/errors';
 import { formatCategory, formatPrice, formatSeatsLeft, toStubDate } from '../lib/format';
@@ -63,9 +63,10 @@ function FeaturedSlides({
 
   useEffect(() => {
     if (isPaused) return;
-    const timer = window.setInterval(() => setActiveIndex((index) => (index + 1) % events.length), rotationMs);
-    return () => window.clearInterval(timer);
-  }, [events.length, isPaused, rotationMs]);
+    // A fresh timeout per slide keeps the timer in step with the countdown bar after manual moves.
+    const timer = window.setTimeout(() => setActiveIndex((index) => (index + 1) % events.length), rotationMs);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, events.length, isPaused, rotationMs]);
 
   function pauseOnFocusLeave(relatedTarget: EventTarget | null) {
     if (!regionRef.current?.contains(relatedTarget as Node | null)) setIsInteractionPaused(false);
@@ -93,8 +94,8 @@ function FeaturedSlides({
       </header>
 
       <div aria-live={isPaused ? 'polite' : 'off'} className="grid min-h-72 gap-5 p-5 md:grid-cols-[2fr_3fr]">
-        <FeaturedArtwork event={activeEvent} />
-        <FeaturedDetails event={activeEvent} onBook={() => onBook(activeEvent)} />
+        <FeaturedArtwork key={`art-${activeEvent.id}`} event={activeEvent} />
+        <FeaturedDetails key={`details-${activeEvent.id}`} event={activeEvent} onBook={() => onBook(activeEvent)} />
       </div>
 
       {events.length > 1 && (
@@ -114,12 +115,22 @@ function FeaturedSlides({
                 aria-label={`Show ${event.name}`}
                 aria-current={index === activeIndex ? 'true' : undefined}
                 onClick={() => setActiveIndex(index)}
-                className="flex h-11 w-8 items-center justify-center"
+                className="flex h-11 w-9 items-center justify-center"
               >
                 <span
                   aria-hidden="true"
-                  className={`h-1.5 rounded-full transition-all ${index === activeIndex ? 'w-6 bg-white' : 'w-2 bg-white/40'}`}
-                />
+                  className={`relative h-1.5 overflow-hidden rounded-full transition-all duration-300 ${
+                    index === activeIndex ? 'w-8 bg-white/30' : 'w-2 bg-white/40 hover:bg-white/70'
+                  }`}
+                >
+                  {index === activeIndex && (
+                    <span
+                      key={`${activeIndex}-${isPaused}`}
+                      className={`absolute inset-0 rounded-full bg-white ${isPaused ? '' : 'countdown'}`}
+                      style={{ '--countdown-ms': `${rotationMs}ms` } as CSSProperties}
+                    />
+                  )}
+                </span>
               </button>
             ))}
           </div>
@@ -144,8 +155,8 @@ function FeaturedArtwork({ event }: { event: TicketedEvent }) {
     <div
       className={`relative flex min-h-56 flex-col justify-between overflow-hidden rounded-lg bg-linear-to-br p-5 ${categoryArtClasses[event.category]}`}
     >
-      <img src={eventImage(event)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-      <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-black/20" />
+      <img src={eventImage(event)} alt="" className="ken-burns absolute inset-0 h-full w-full object-cover" />
+      <span aria-hidden="true" className="fade-in absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-black/20" />
       <span className="relative self-start rounded bg-black/50 px-2 py-0.5 text-sm font-semibold">{category}</span>
       <time dateTime={event.startsAt} className="relative mt-auto">
         <span className="block text-5xl leading-none font-bold">{stub.day}</span>
@@ -159,7 +170,7 @@ function FeaturedArtwork({ event }: { event: TicketedEvent }) {
 
 function FeaturedDetails({ event, onBook }: { event: TicketedEvent; onBook: () => void }) {
   return (
-    <div role="group" aria-label={event.name} className="flex min-w-0 flex-col justify-between gap-6 py-2">
+    <div role="group" aria-label={event.name} className="slide-in flex min-w-0 flex-col justify-between gap-6 py-2">
       <div>
         <p className="text-sm font-semibold text-white/60">{event.code}</p>
         <h3 className="mt-1 text-3xl leading-tight font-bold sm:text-5xl">{event.name}</h3>

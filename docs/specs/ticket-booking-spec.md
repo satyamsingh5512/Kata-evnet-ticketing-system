@@ -174,5 +174,5 @@ login, as the brief requires.
 
 ## Slice 20: Motion and smooth scrolling
 CSS and browser APIs only, no animation library. Every effect stops under `prefers-reduced-motion`.
-- [ ] The recommended row snap-scrolls and has left and right arrow buttons that scroll it smoothly
+- [x] The recommended row snap-scrolls and has left and right arrow buttons that scroll it smoothly
 - Visual only, checked in the browser: sticky blurred header, scroll-reveal sections, hero crossfade with slow zoom and a countdown on the active dot, poster hover zoom, page crossfades through the View Transitions API
