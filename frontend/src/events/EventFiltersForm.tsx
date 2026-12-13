@@ -6,11 +6,12 @@ import { TextField } from '../ui/TextField';
 import { emptyFilters, type EventFilters } from './filters';
 
 interface EventFiltersFormProps {
+  initialFilters?: EventFilters;
   onSearch: (filters: EventFilters) => void;
 }
 
-export function EventFiltersForm({ onSearch }: EventFiltersFormProps) {
-  const [draft, setDraft] = useState<EventFilters>(emptyFilters);
+export function EventFiltersForm({ initialFilters = emptyFilters, onSearch }: EventFiltersFormProps) {
+  const [draft, setDraft] = useState<EventFilters>(initialFilters);
   const [isExpandedOnMobile, setIsExpandedOnMobile] = useState(false);
   const update = (field: keyof EventFilters, value: string) => setDraft({ ...draft, [field]: value });
 

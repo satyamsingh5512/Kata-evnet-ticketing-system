@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import type { Page, TicketedEvent } from '../api/types';
 import { errorMessage } from '../lib/errors';
 import { Alert } from '../ui/Alert';
@@ -11,10 +12,16 @@ import { BookingDialog } from './BookingDialog';
 import { EventCard } from './EventCard';
 import { EventFiltersForm } from './EventFiltersForm';
 import { FeaturedEventsCarousel } from './FeaturedEventsCarousel';
-import { emptyFilters, type EventFilters, hasActiveFilters } from './filters';
+import { type EventFilters, filtersFromUrl, hasActiveFilters } from './filters';
 
 export function EventsPage() {
-  const [filters, setFilters] = useState<EventFilters>(emptyFilters);
+  const [searchParams] = useSearchParams();
+  // Remount when the URL filters change, so a header link reached from this page resets the form.
+  return <EventsList key={searchParams.toString()} initialFilters={filtersFromUrl(searchParams)} />;
+}
+
+function EventsList({ initialFilters }: { initialFilters: EventFilters }) {
+  const [filters, setFilters] = useState<EventFilters>(initialFilters);
   const [page, setPage] = useState(1);
   const [eventToBook, setEventToBook] = useState<TicketedEvent | null>(null);
   const [confirmation, setConfirmation] = useState<string | null>(null);
@@ -45,7 +52,7 @@ export function EventsPage() {
         }}
       />
       <h1 className="text-2xl font-bold">Upcoming events</h1>
-      <EventFiltersForm onSearch={search} />
+      <EventFiltersForm initialFilters={initialFilters} onSearch={search} />
       <EventResults
         query={eventsQuery}
         isFiltered={hasActiveFilters(filters)}

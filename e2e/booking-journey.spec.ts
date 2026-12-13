@@ -21,7 +21,7 @@ async function logIn(page: Page, email: string, password: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Recommended events' })).toBeVisible();
 }
 
 test('admin lists an event, a customer books and cancels it', async ({ page }) => {
@@ -58,13 +58,16 @@ test('admin lists an event, a customer books and cancels it', async ({ page }) =
     await page.getByLabel('Email').fill(`asha.${runId}@example.com`);
     await page.getByLabel('Password').fill('correct-horse');
     await page.getByRole('button', { name: 'Create account' }).click();
+    await expect(page.getByRole('heading', { name: 'Recommended events' })).toBeVisible();
+    await page.screenshot({ path: `${SCREENSHOTS}/home.png`, fullPage: true });
+    await page.getByRole('link', { name: 'Events', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
     await page.screenshot({ path: `${SCREENSHOTS}/events.png`, fullPage: true });
   });
 
   await test.step('the customer finds the event and books 2 of the 3 seats', async () => {
     await page.getByLabel('Event name').fill(runId);
-    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     const card = page.getByRole('article', { name: eventName });
     await expect(card.getByText('3 seats left')).toBeVisible();
     await card.getByRole('button', { name: 'Book' }).click();
@@ -91,7 +94,7 @@ test('admin lists an event, a customer books and cancels it', async ({ page }) =
 
     await page.getByRole('link', { name: 'Events' }).click();
     await page.getByLabel('Event name').fill(runId);
-    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(page.getByRole('article', { name: eventName }).getByText('3 seats left')).toBeVisible();
   });
 
@@ -113,6 +116,9 @@ test('the events page works on a phone-sized screen', async ({ page }) => {
   const consoleErrors = failOnConsoleErrors(page);
   await page.setViewportSize({ width: 375, height: 812 });
   await logIn(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await page.screenshot({ path: `${SCREENSHOTS}/home-mobile.png`, fullPage: true });
+  await page.goto('/events');
+  await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
 
   const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(pageWidth).toBeLessThanOrEqual(375);

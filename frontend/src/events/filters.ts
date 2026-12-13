@@ -1,4 +1,4 @@
-import type { EventCategory } from '../api/types';
+import { EVENT_CATEGORIES, type EventCategory } from '../api/types';
 
 // Values exactly as typed in the filter form. Prices are in rupees, dates are yyyy-mm-dd.
 export interface EventFilters {
@@ -23,6 +23,20 @@ export const emptyFilters: EventFilters = {
 
 export function hasActiveFilters(filters: EventFilters): boolean {
   return Object.values(filters).some((value) => value !== '');
+}
+
+// Links such as category tiles and the header search open the events list with `name` and `category`.
+export function filtersFromUrl(params: URLSearchParams): EventFilters {
+  const category = params.get('category') ?? '';
+  return {
+    ...emptyFilters,
+    name: params.get('name') ?? '',
+    category: isEventCategory(category) ? category : '',
+  };
+}
+
+function isEventCategory(value: string): value is EventCategory {
+  return (EVENT_CATEGORIES as readonly string[]).includes(value);
 }
 
 export function toSearchParams(filters: EventFilters, page: number, pageSize?: number): URLSearchParams {

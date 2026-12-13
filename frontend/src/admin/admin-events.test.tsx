@@ -15,7 +15,7 @@ describe('Admin controls', () => {
     fakeApi({ 'GET /api/events/search': { body: aPage([rockNight]) } });
     renderApp('/admin/events');
 
-    expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Recommended events' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Manage events' })).toBeNull();
   });
 });
