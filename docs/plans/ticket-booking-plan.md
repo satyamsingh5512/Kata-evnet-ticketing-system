@@ -154,3 +154,10 @@ Vitest + React Testing Library with `fetch` mocked at the API client boundary.
 - **Frontend:** protected `/assistant` route; transcript, starter prompts, composer and ticket-style `BookingProposal`; explicit Confirm/Cancel; invalidate `events` and `my-bookings` after success.
 - **Tests:** fake gateway service tests and HTTP tests proving proposal has no side effect and confirm books exactly once; component tests proving no booking POST before confirmation and server 409s remain visible.
 - **Configuration:** `GEMINI_API_KEY` and configurable `GEMINI_MODEL` on backend only; default production model `gemini-3.6-flash`.
+
+## Slice 19: Public landing page
+- **Routes:** `AppLayout` becomes public; `/` is `HomePage`; `/events`, `/bookings`, `/assistant` and `/admin/events` sit under one `RequireAuth` outlet.
+- **Header:** search box (label "Search for events") that navigates to `/events?name=...`; Sign in link or user name and Log out; dark strip with Events, one link per category, then the signed-in links.
+- **Events page:** reads `name` and `category` from the URL as its starting filters, so links can open it pre-filtered.
+- **Home page:** signed out, a promo banner and category tiles with no API calls. Signed in, `FeaturedEventsCarousel`, a horizontal Recommended events row (first 10 upcoming) with "See all", and category tiles. Booking reuses `BookingDialog`.
+- **Tests:** component tests for both home states, the category tile and header search hand-off, and the protected `/events` redirect. Existing tests that opened the events list at `/` move to `/events`.

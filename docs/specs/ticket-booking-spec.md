@@ -160,3 +160,14 @@ started, already cancelled). Every error body has a human-readable `message`.
   cannot oversell. A database `CHECK (seats_available >= 0)` is the last line of defence.
 
 [ ] Reviewed
+
+## Slice 19: Public landing page
+Layout follows the usual Indian ticketing home page (header search, category strip, hero banner,
+poster rows, category tiles) with this app's own brand, copy and CSS artwork. Event data stays behind
+login, as the brief requires.
+- [ ] A signed-out visitor at `/` sees a landing page with Log in and Create an account links and category tiles, and no event data is requested
+- [ ] A signed-in user at `/` sees the featured carousel, a Recommended events row and category tiles
+- [ ] The full events list moves to `/events`; the Events link and "See all" open it
+- [ ] A category tile opens the events list filtered to that category
+- [ ] The header search opens the events list filtered by name
+- [ ] `/events` still sends signed-out visitors to the login page
