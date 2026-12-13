@@ -157,7 +157,7 @@ that key to the browser.
 
 ```bash
 npm test -w backend          # 134 unit and integration tests; starts its own throwaway Postgres
-npm test -w frontend         # 86 component tests
+npm test -w frontend         # 95 component tests
 npm run test:cov -w backend  # with coverage (HTML in backend/coverage)
 npm run test:cov -w frontend
 npm run test:e2e             # Playwright; needs the API running with the admin seeded
@@ -166,10 +166,9 @@ npm run bench:queries -w backend   # query timings on 200k events (see docs/scal
 npm run bench:api -w backend       # HTTP load test with and without the cache
 ```
 
-The latest full run: 223 tests passing (134 backend, 86 frontend, 3 end to end). The coverage figures
-below are from the earlier report in [`docs/test-report.md`](docs/test-report.md) and have not been
-re-measured since the discovery page was added.
-Coverage: backend 91.4% statements / 76.7% branches, frontend 93.3% / 90.7%.
+The latest full run is in [`docs/test-report.md`](docs/test-report.md): 232 tests passing
+(134 backend, 95 frontend, 3 end to end).
+Coverage: backend 92.3% statements / 80.9% branches, frontend 88.4% / 83.4%.
 
 ## API
 
