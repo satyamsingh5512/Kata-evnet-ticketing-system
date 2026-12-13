@@ -136,7 +136,10 @@ test('the events page works on a phone-sized screen', async ({ page }) => {
 test('featured marquee and assistant are keyboard-accessible destinations', async ({ page }) => {
   const consoleErrors = failOnConsoleErrors(page);
   await logIn(page, ADMIN_EMAIL, ADMIN_PASSWORD);
+  await expect(page.getByRole('region', { name: 'Promotions' })).toBeVisible();
+  await page.screenshot({ path: `${SCREENSHOTS}/discover-home.png` });
 
+  await page.getByRole('link', { name: 'Events', exact: true }).click();
   const featured = page.getByRole('region', { name: 'Featured events' });
   await expect(featured.getByRole('heading', { name: 'Featured this week' })).toBeVisible();
   const firstHeading = await featured.getByRole('heading', { level: 3 }).textContent();

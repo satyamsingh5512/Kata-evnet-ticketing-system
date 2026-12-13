@@ -5,7 +5,7 @@ export function Brand({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link
       to="/"
-      className={`inline-flex items-center gap-2 text-2xl font-bold tracking-tight ${inverted ? 'text-white' : 'text-ink'}`}
+      className={`inline-flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl ${inverted ? 'text-white' : 'text-ink'}`}
     >
       <span aria-hidden="true" className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-stamp text-base text-white">
         B

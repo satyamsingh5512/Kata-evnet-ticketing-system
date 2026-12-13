@@ -29,7 +29,7 @@ export function AssistantWidget() {
         aria-label={isOpen ? 'Close booking assistant' : 'Open booking assistant'}
         aria-expanded={isOpen}
         onClick={() => (isOpen ? close() : setIsOpen(true))}
-        className="fixed right-5 bottom-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-stamp text-white shadow-xl transition duration-300 hover:scale-110 hover:bg-stamp-dark active:scale-95"
+        className="fixed right-5 bottom-20 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-stamp text-white shadow-xl transition duration-300 hover:scale-110 hover:bg-stamp-dark active:scale-95 md:bottom-5"
       >
         {!isOpen && <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-stamp/40 [animation-iteration-count:3]" />}
         <svg aria-hidden="true" viewBox="0 0 24 24" className="relative h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
@@ -93,7 +93,7 @@ function AssistantPanel({ conversation, onClose }: { conversation: Conversation;
     <div
       role="dialog"
       aria-label="Booking assistant"
-      className="assistant-panel fixed right-3 bottom-24 left-3 z-40 flex max-h-[min(36rem,calc(100vh-8rem))] flex-col overflow-hidden rounded-2xl bg-card shadow-2xl ring-1 ring-black/5 sm:left-auto sm:w-[26rem]"
+      className="assistant-panel fixed right-3 bottom-36 left-3 z-40 flex max-h-[min(36rem,calc(100vh-11rem))] flex-col overflow-hidden rounded-2xl bg-card shadow-2xl ring-1 ring-black/5 sm:left-auto sm:w-[26rem] md:bottom-24 md:max-h-[min(36rem,calc(100vh-8rem))]"
     >
       <header className="flex items-center gap-3 bg-night px-4 py-3 text-white">
         <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-stamp font-bold">

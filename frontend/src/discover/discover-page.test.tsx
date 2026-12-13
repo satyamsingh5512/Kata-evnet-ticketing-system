@@ -1,5 +1,6 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { aPage, anEvent, fakeApi } from '../test/fake-api';
 import { renderApp, signInAs } from '../test/render';
 import { loadCatalog } from './catalog';
@@ -128,7 +129,7 @@ describe('Discovery landing page', () => {
     const footer = await screen.findByRole('contentinfo');
     expect(within(footer).getByRole('link', { name: 'Movies in Bengaluru' })).toBeInTheDocument();
     expect(within(footer).getByRole('link', { name: 'Privacy' })).toBeInTheDocument();
-    expect(within(footer).getByText(/Box Office/)).toBeInTheDocument();
+    expect(within(footer).getByText(/© 2026 Box Office/)).toBeInTheDocument();
   });
 
   it('lists every movie for the city on the movies page', async () => {
@@ -143,7 +144,11 @@ describe('Discovery landing page', () => {
 describe('Hero carousel', () => {
   it('moves with arrows and dots, plays on its own and can be paused', async () => {
     const { heroSlides } = await loadCatalog();
-    render(<HeroCarousel slides={heroSlides} intervalMs={60} />);
+    render(
+      <MemoryRouter>
+        <HeroCarousel slides={heroSlides} intervalMs={60} />
+      </MemoryRouter>,
+    );
 
     const carousel = screen.getByRole('region', { name: 'Promotions' });
     const currentDot = () => within(carousel).getByRole('button', { current: true });
@@ -156,6 +161,9 @@ describe('Hero carousel', () => {
     await userEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }));
     expect(currentDot()).toHaveAccessibleName('Go to slide 1');
 
+    // Rotation holds while the pointer is over it or focus is inside it, so move both away.
+    await userEvent.unhover(carousel);
+    act(() => (document.activeElement as HTMLElement | null)?.blur());
     await waitFor(() => expect(currentDot()).toHaveAccessibleName('Go to slide 2'));
 
     await userEvent.click(within(carousel).getByRole('button', { name: 'Pause slideshow' }));

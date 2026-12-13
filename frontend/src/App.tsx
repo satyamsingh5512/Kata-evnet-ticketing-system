@@ -5,6 +5,7 @@ import { LoginPage } from './auth/LoginPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { RequireAdmin, RequireAuth } from './auth/RequireAuth';
 import { MyBookingsPage } from './bookings/MyBookingsPage';
+import { MoviesPage } from './discover/MoviesPage';
 import { EventsPage } from './events/EventsPage';
 import { HomePage } from './home/HomePage';
 import { AppLayout } from './layout/AppLayout';
@@ -16,6 +17,7 @@ export function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="movies" element={<MoviesPage />} />
         <Route
           element={
             <RequireAuth>

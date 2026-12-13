@@ -2,18 +2,22 @@
 
 /* Tokens from DESIGN.md. Tailwind turns each into utilities like bg-paper or text-stamp. */
 @theme {
-  --color-paper: #f2f2f4;
+  --color-paper: #f5f5f5;
   --color-card: #ffffff;
   --color-ink: #222222;
   --color-ink-muted: #666666;
-  --color-line: #e2e2e6;
+  --color-line: #e5e5e5;
+  /* Text-bearing buttons. White on it is 4.9:1; the brighter accent below is 3.5:1, too low for small text. */
   --color-stamp: #d32f4f;
   --color-stamp-dark: #b0243f;
-  --color-night: #2b2d3a;
+  /* Decorative highlights only: dots, badges, links on white at bold sizes, active tabs. */
+  --color-accent: #f84464;
+  --color-night: #2b3148;
+  --color-footer: #333333;
   --color-ok: #2f6b3a;
 
-  --font-display: 'Source Sans 3', system-ui, sans-serif;
-  --font-body: 'Source Sans 3', system-ui, sans-serif;
+  --font-display: 'Inter Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
 
   --shadow-ticket: 0 1px 3px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04);
 }
@@ -25,7 +29,7 @@
   }
 
   body {
-    @apply bg-paper font-body text-ink antialiased;
+    @apply bg-paper font-body text-[15px] text-ink antialiased;
   }
 
   a[href],
@@ -98,6 +102,18 @@
   animation: pop-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer {
+  background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.55) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
 .fade-in {
   animation: fade-in 600ms ease-out both;
 }
@@ -157,6 +173,7 @@
   .reveal,
   .site-header,
   .assistant-panel,
+  .shimmer,
   .fade-in,
   .slide-in,
   .ken-burns,
