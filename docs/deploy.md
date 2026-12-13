@@ -26,7 +26,7 @@ The repo includes a Render blueprint, `render.yaml`. The quickest path on Render
 | `JWT_SECRET` | A long random string (`openssl rand -hex 32`). |
 | `ADMIN_EMAIL` | The admin login email. |
 | `ADMIN_PASSWORD` | At least 8 characters. |
-| `CORS_ORIGIN` | Your exact Vercel URL, e.g. `https://your-app.vercel.app`. |
+| `CORS_ORIGIN` | Your Vercel URL(s), comma-separated. See below. |
 | `GEMINI_API_KEY` | Optional; blank disables the assistant. |
 
 The non-secret defaults (`ADMIN_NAME`, `GEMINI_MODEL`, cache TTL, rate limits) are already in
@@ -78,8 +78,20 @@ After setting `VITE_API_URL`, trigger a redeploy so the value is baked into the 
 2. If sign-in shows "Something went wrong (error 404)", the frontend cannot reach the backend:
    check `VITE_API_URL` is set and that you redeployed, and that `https://your-backend-url/api/health`
    responds.
-3. If sign-in fails with a CORS error in the browser console, set the backend `CORS_ORIGIN` to the
-   exact Vercel URL and restart the backend.
+3. If sign-in fails with a CORS error in the browser console, or shows "Could not reach the server",
+   set the backend `CORS_ORIGIN` to the exact domain you open in the browser and redeploy.
+
+### Which URL goes in CORS_ORIGIN
+
+Use the domain shown in the browser's address bar when you use the app, not the per-deployment URL.
+
+- **Do not use** the deployment-specific URL like `kata-...-mopc466gx-....vercel.app`. Vercel mints a
+  new one every deploy, so it would break on the next push.
+- **Use a stable domain**: your custom domain (e.g. `https://kata.satym.in`) and/or the project's
+  production alias (e.g. `https://kata-evnet-ticketing-system.vercel.app`).
+- `CORS_ORIGIN` accepts a comma-separated list, so set both if you use both, for example:
+  `https://kata.satym.in,https://kata-evnet-ticketing-system.vercel.app`
+- No trailing slashes (the app strips them anyway), and each must be `https://`.
 
 ## 4. Keep the backend awake (Render free tier)
 
