@@ -161,3 +161,11 @@ Vitest + React Testing Library with `fetch` mocked at the API client boundary.
 - **Events page:** reads `name` and `category` from the URL as its starting filters, so links can open it pre-filtered.
 - **Home page:** signed out, a promo banner and category tiles with no API calls. Signed in, `FeaturedEventsCarousel`, a horizontal Recommended events row (first 10 upcoming) with "See all", and category tiles. Booking reuses `BookingDialog`.
 - **Tests:** component tests for both home states, the category tile and header search hand-off, and the protected `/events` redirect. Existing tests that opened the events list at `/` move to `/events`.
+
+## Slice 21: Assistant widget with booking status and cancellation
+- **Identity:** `AssistantService.reply(userId, input)`. The controller passes `@CurrentUser().id`; the model never supplies a user id.
+- **Tools:** `list_my_bookings` (no arguments, 10 most recent, from `BookingsService.findForUser`) and `propose_cancellation { bookingId }` (Zod-validated UUID, looked up only among the caller's bookings, rejected unless CONFIRMED and not started). Both are read-only. There is still no write tool.
+- **Answer:** adds `bookings?` and `cancellationProposal? { booking }`.
+- **Confirm:** the widget calls the existing `POST /api/bookings/:id/cancel`, which re-checks ownership, status and start time atomically.
+- **Frontend:** the conversation logic moves into `useAssistantConversation`, shared by `AssistantPage` and a new `AssistantWidget` mounted in `AppLayout` for signed-in users. `CancellationProposalCard` mirrors `BookingProposalCard`. Invalidate `events` and `my-bookings` after either confirmation.
+- **Tests:** service specs with a fake gateway for both tools and the error cases; an HTTP test proving bookings are scoped to the caller and a cancellation proposal changes nothing; component tests for the widget open/close, bookings list, and no cancel request before Confirm cancellation.

@@ -176,3 +176,13 @@ login, as the brief requires.
 CSS and browser APIs only, no animation library. Every effect stops under `prefers-reduced-motion`.
 - [x] The recommended row snap-scrolls and has left and right arrow buttons that scroll it smoothly
 - Visual only, checked in the browser: sticky blurred header, scroll-reveal sections, hero crossfade with slow zoom and a countdown on the active dot, poster hover zoom, page crossfades through the View Transitions API
+
+## Slice 21: Assistant widget with booking status and cancellation
+Risk: **HIGH** (the model can now see a user's bookings and prepare a cancellation).
+- [ ] The assistant can list the signed-in user's own bookings with status, tickets, total and event, and never another user's
+- [ ] The assistant can prepare a cancellation proposal for the user's own confirmed booking of an event that has not started
+- [ ] A cancellation proposal never cancels anything; an already-cancelled, started or unknown booking comes back to the model as a tool error
+- [ ] Cancellation happens only when the user presses Confirm cancellation, which calls the existing `POST /api/bookings/:id/cancel`
+- [ ] Signed-in users see a floating assistant button in the bottom-right corner on every page; signed-out visitors do not
+- [ ] The button opens a chat panel that can be closed with its close button or Escape and keeps the conversation while open and closed
+- [ ] The panel shows bookings from an answer with their status, and booking and cancellation proposals with explicit Confirm buttons
