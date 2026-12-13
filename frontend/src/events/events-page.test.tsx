@@ -15,7 +15,7 @@ describe('Events page', () => {
         ]),
       },
     });
-    renderApp('/');
+    renderApp('/events');
 
     const rockNight = await screen.findByRole('article', { name: 'Rock Night' });
     expect(within(rockNight).getByText('Phoenix Arena, Pune')).toBeInTheDocument();
@@ -27,7 +27,7 @@ describe('Events page', () => {
 
   it('shows the event date and time', async () => {
     fakeApi({ 'GET /api/events/search': { body: aPage([anEvent({ startsAt: '2027-03-14T14:00:00.000Z' })]) } });
-    renderApp('/');
+    renderApp('/events');
 
     const card = await screen.findByRole('article', { name: 'Rock Night' });
     const time = within(card).getByText((_, element) => element?.tagName === 'TIME');
@@ -36,7 +36,7 @@ describe('Events page', () => {
 
   it('shows a loading message while events are fetched', async () => {
     fakeApi({ 'GET /api/events/search': { body: aPage([]) } });
-    renderApp('/');
+    renderApp('/events');
 
     expect(screen.getByText('Loading events')).toBeInTheDocument();
     await screen.findByText('No upcoming events yet.');
@@ -51,7 +51,7 @@ describe('Events page', () => {
         return attempts === 1 ? { status: 500, body: { message: 'Internal server error' } } : { body: aPage([anEvent()]) };
       },
     });
-    renderApp('/');
+    renderApp('/events');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load events');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -61,7 +61,7 @@ describe('Events page', () => {
 
   it('sends the chosen filters to the search API', async () => {
     const api = fakeApi({ 'GET /api/events/search': { body: aPage([]) } });
-    renderApp('/');
+    renderApp('/events');
     await screen.findByText('No upcoming events yet.');
 
     await userEvent.type(screen.getByLabelText('Event name'), 'rock');
@@ -86,7 +86,7 @@ describe('Events page', () => {
 
   it('clears the filters', async () => {
     fakeApi({ 'GET /api/events/search': { body: aPage([]) } });
-    renderApp('/');
+    renderApp('/events');
     await userEvent.type(screen.getByLabelText('Event name'), 'rock');
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
     await screen.findByText('No events match these filters.');
@@ -108,7 +108,7 @@ describe('Events page', () => {
         },
       }),
     });
-    renderApp('/');
+    renderApp('/events');
     await screen.findByRole('article', { name: 'Show on page 1' });
 
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }));

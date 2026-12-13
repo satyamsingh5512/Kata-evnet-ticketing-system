@@ -16,7 +16,7 @@ describe('Booking tickets', () => {
 
   it('disables Book for a sold-out event and says why', async () => {
     fakeApi({ 'GET /api/events/search': { body: aPage([anEvent({ name: 'Full House', seatsAvailable: 0 })]) } });
-    renderApp('/');
+    renderApp('/events');
 
     const card = await screen.findByRole('article', { name: 'Full House' });
     expect(within(card).getByRole('button', { name: 'Book' })).toBeDisabled();
@@ -26,7 +26,7 @@ describe('Booking tickets', () => {
   it('disables Book for an event that has started and says why', async () => {
     const started = anEvent({ name: 'Late Show', startsAt: new Date(Date.now() - 60_000).toISOString() });
     fakeApi({ 'GET /api/events/search': { body: aPage([started]) } });
-    renderApp('/');
+    renderApp('/events');
 
     const card = await screen.findByRole('article', { name: 'Late Show' });
     expect(within(card).getByRole('button', { name: 'Book' })).toBeDisabled();
@@ -35,7 +35,7 @@ describe('Booking tickets', () => {
 
   it('lets the user pick a ticket count and shows the total', async () => {
     fakeApi({ 'GET /api/events/search': { body: aPage([rockNight]) } });
-    renderApp('/');
+    renderApp('/events');
 
     const dialog = await openBookingFor('Rock Night');
     const tickets = within(dialog).getByLabelText('Tickets');
@@ -48,7 +48,7 @@ describe('Booking tickets', () => {
 
   it('does not allow more tickets than seats left', async () => {
     const api = fakeApi({ 'GET /api/events/search': { body: aPage([rockNight]) } });
-    renderApp('/');
+    renderApp('/events');
 
     const dialog = await openBookingFor('Rock Night');
     const tickets = within(dialog).getByLabelText('Tickets');
@@ -73,7 +73,7 @@ describe('Booking tickets', () => {
         };
       },
     });
-    renderApp('/');
+    renderApp('/events');
 
     const dialog = await openBookingFor('Rock Night');
     const tickets = within(dialog).getByLabelText('Tickets');
@@ -93,7 +93,7 @@ describe('Booking tickets', () => {
       'GET /api/events/search': { body: aPage([rockNight]) },
       'POST /api/events/event-1/book': { status: 409, body: { message: 'Only 1 seat is left for this event' } },
     });
-    renderApp('/');
+    renderApp('/events');
 
     const dialog = await openBookingFor('Rock Night');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Confirm booking' }));
@@ -103,7 +103,7 @@ describe('Booking tickets', () => {
 
   it('closes the dialog with Escape', async () => {
     fakeApi({ 'GET /api/events/search': { body: aPage([rockNight]) } });
-    renderApp('/');
+    renderApp('/events');
 
     await openBookingFor('Rock Night');
     await userEvent.keyboard('{Escape}');

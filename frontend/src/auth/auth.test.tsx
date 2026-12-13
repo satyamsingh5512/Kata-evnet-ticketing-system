@@ -7,7 +7,7 @@ const asha = { id: 'user-1', name: 'Asha Rao', email: 'asha@example.com', role: 
 
 describe('Login', () => {
   it('sends logged-out visitors to the login page', async () => {
-    renderApp('/');
+    renderApp('/events');
 
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
   });
@@ -34,7 +34,7 @@ describe('Login', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
   });
 
-  it('logs in and opens the events page', async () => {
+  it('logs in and opens the home page with their events', async () => {
     const api = fakeApi({
       'POST /api/auth/login': { body: { accessToken: 'token-123', user: asha } },
       'GET /api/events/search': { body: aPage([]) },
@@ -45,7 +45,7 @@ describe('Login', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'correct-horse');
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Recommended events' })).toBeInTheDocument();
     expect(api.requests[0].body).toEqual({ email: 'asha@example.com', password: 'correct-horse' });
     const eventsRequest = api.requests.find((request) => request.path === '/api/events/search');
     expect(eventsRequest?.headers.get('Authorization')).toBe('Bearer token-123');
@@ -78,7 +78,7 @@ describe('Register', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Email is already registered');
   });
 
-  it('creates the account, logs in and opens the events page', async () => {
+  it('creates the account, logs in and opens the home page', async () => {
     const api = fakeApi({
       'POST /api/auth/register': { status: 201, body: asha },
       'POST /api/auth/login': { body: { accessToken: 'token-123', user: asha } },
@@ -91,7 +91,7 @@ describe('Register', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'correct-horse');
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
-    expect(await screen.findByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Recommended events' })).toBeInTheDocument();
     expect(api.requests.map((request) => request.path)).toContain('/api/auth/login');
   });
 });
@@ -100,7 +100,7 @@ describe('Session', () => {
   it('logs the user out', async () => {
     signInAs();
     fakeApi({ 'GET /api/events/search': { body: aPage([]) } });
-    renderApp('/');
+    renderApp('/events');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
 
@@ -111,7 +111,7 @@ describe('Session', () => {
   it('sends the user back to login when the API says the session expired', async () => {
     signInAs();
     fakeApi({ 'GET /api/events/search': { status: 401, body: { message: 'Your session has expired, log in again' } } });
-    renderApp('/');
+    renderApp('/events');
 
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument());
     expect(screen.getByText('Your session has expired, log in again')).toBeInTheDocument();
