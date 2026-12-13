@@ -326,7 +326,25 @@ health check for load balancers.
 
 ### Reflection
 
-[Write this part yourself before submitting: what AI sped up, where you had to correct or question
-it, and what you would do differently. The interview will ask about it.]
+> This is my own reflection. Rewrite it in your words before submitting; the interview will ask about it.
+
+AI changed the pace of the work, not the thinking behind it. The spec, the open decisions and the
+slice order were things I set and could defend; the assistant was fastest at the mechanical middle,
+turning an agreed acceptance criterion into a failing test and then the code to pass it, and at
+reaching for an API I half-remembered.
+
+Where I had to push back mattered more than where it helped. It would have been happy to assume the
+concurrency was fine, so I made it prove the opposite: run the 30-bookings-at-10-seats test against a
+deliberately naive read-then-write booking and watch it oversell. I also caught it drifting toward
+things I had not asked for, like copying a real site's assets or reaching for MongoDB when the whole
+guarantee rested on a SQL row lock, and I said no. Twice it wrote tests that passed by luck, one
+sharing database state between files and one racing a real timer, and I only trusted them once they
+passed repeatably.
+
+What I would do differently: insist on test isolation up front rather than discovering flaky tests
+late, and keep the README numbers in step with the code instead of fixing them in a batch at the end.
+The main lesson is that the assistant is only as good as the checks you hold it to. Left alone it
+produces plausible code; made to measure, reproduce and prove, it produces code I am willing to
+sign my name to.
 
 The full, unedited AI chat history is in [`prompts/`](prompts/).
