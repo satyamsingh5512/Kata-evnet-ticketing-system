@@ -30,7 +30,21 @@ export function createAssistantService() {
     findUpcoming: vi.fn().mockResolvedValue({ items: [], total: 0, isTotalCapped: false, page: 1, pageSize: 5 }),
     findUpcomingById: vi.fn(),
   };
-  const bookings = { book: vi.fn() };
+  const bookings = { book: vi.fn(), findForUser: vi.fn().mockResolvedValue([]), cancel: vi.fn() };
   const service = new AssistantService(gateway as never, events as never, bookings as never);
   return { service, gateway, events, bookings };
+}
+
+export function anAssistantBooking(overrides: Record<string, unknown> = {}) {
+  const event = anAssistantEvent();
+  return {
+    id: '22222222-2222-4222-8222-222222222222',
+    eventId: event.id,
+    tickets: 2,
+    totalInCents: 300000,
+    status: 'CONFIRMED' as const,
+    bookedAt: new Date(),
+    event,
+    ...overrides,
+  };
 }

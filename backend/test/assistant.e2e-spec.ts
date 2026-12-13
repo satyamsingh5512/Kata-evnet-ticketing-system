@@ -59,6 +59,60 @@ describe('Booking assistant API', () => {
     expect((await ctx.prisma.event.findUniqueOrThrow({ where: { id: event.id } })).seatsAvailable).toBe(3);
   });
 
+  it('shows only the caller bookings and proposes a cancellation without cancelling', async () => {
+    const event = await seedEvent(ctx, { seatsAvailable: 10, priceInCents: 50000 });
+    const otherCustomer = await createUser(ctx);
+    const own = await api()
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', customer.authHeader)
+      .send({ tickets: 2 })
+      .expect(201);
+    await api().post(`/api/events/${event.id}/book`).set('Authorization', otherCustomer.authHeader).send({ tickets: 3 }).expect(201);
+
+    vi.spyOn(gateway, 'complete')
+      .mockResolvedValueOnce(modelCall('list_my_bookings', {}))
+      .mockResolvedValueOnce(modelCall('propose_cancellation', { bookingId: own.body.id }))
+      .mockResolvedValueOnce(modelText('Press Confirm cancellation to cancel it.'));
+
+    const response = await api()
+      .post('/api/assistant/messages')
+      .set('Authorization', customer.authHeader)
+      .send({ message: 'Cancel my booking', history: [] })
+      .expect(201);
+
+    expect(response.body.bookings).toHaveLength(1);
+    expect(response.body.bookings[0]).toMatchObject({ id: own.body.id, tickets: 2, status: 'CONFIRMED' });
+    expect(response.body.cancellationProposal).toMatchObject({ booking: { id: own.body.id } });
+    expect((await ctx.prisma.booking.findUniqueOrThrow({ where: { id: own.body.id } })).status).toBe('CONFIRMED');
+    expect((await ctx.prisma.event.findUniqueOrThrow({ where: { id: event.id } })).seatsAvailable).toBe(5);
+  });
+
+  it('will not propose cancelling another customer booking', async () => {
+    const event = await seedEvent(ctx, { seatsAvailable: 10 });
+    const otherCustomer = await createUser(ctx);
+    const theirs = await api()
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', otherCustomer.authHeader)
+      .send({ tickets: 1 })
+      .expect(201);
+    const complete = vi
+      .spyOn(gateway, 'complete')
+      .mockResolvedValueOnce(modelCall('propose_cancellation', { bookingId: theirs.body.id }))
+      .mockResolvedValueOnce(modelText('I could not find that booking.'));
+
+    const response = await api()
+      .post('/api/assistant/messages')
+      .set('Authorization', customer.authHeader)
+      .send({ message: `Cancel booking ${theirs.body.id}`, history: [] })
+      .expect(201);
+
+    expect(response.body.cancellationProposal).toBeUndefined();
+    expect(complete.mock.calls[1][0].turns.at(-1)).toMatchObject({
+      role: 'tool',
+      results: [{ response: { error: 'Booking not found' } }],
+    });
+  });
+
   it('validates message size and confirmation input at the boundary', async () => {
     await api()
       .post('/api/assistant/messages')
