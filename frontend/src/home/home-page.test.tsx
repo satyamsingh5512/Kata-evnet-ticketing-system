@@ -32,6 +32,24 @@ describe('Landing page', () => {
     expect(screen.getByRole('region', { name: 'Browse by category' })).toBeInTheDocument();
   });
 
+  it('scrolls the recommended row with its arrow buttons', async () => {
+    signInAs();
+    fakeApi({ 'GET /api/events/search': { body: aPage([anEvent()]) } });
+    const scrollBy = vi.fn();
+    Element.prototype.scrollBy = scrollBy;
+    renderApp('/');
+
+    const recommended = await screen.findByRole('region', { name: 'Recommended events' });
+    await within(recommended).findByRole('article', { name: 'Rock Night' });
+    await userEvent.click(within(recommended).getByRole('button', { name: 'Scroll recommended events right' }));
+    await userEvent.click(within(recommended).getByRole('button', { name: 'Scroll recommended events left' }));
+
+    expect(scrollBy).toHaveBeenCalledTimes(2);
+    expect(scrollBy.mock.calls[0][0].left).toBeGreaterThan(0);
+    expect(scrollBy.mock.calls[1][0].left).toBeLessThan(0);
+    expect(scrollBy.mock.calls[0][0].behavior).toBe('smooth');
+  });
+
   it('opens the events list filtered to a category from its tile', async () => {
     signInAs();
     const api = fakeApi({ 'GET /api/events/search': { body: aPage([anEvent()]) } });
