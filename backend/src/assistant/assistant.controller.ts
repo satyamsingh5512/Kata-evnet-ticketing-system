@@ -16,8 +16,8 @@ export class AssistantController {
 
   @Post('messages')
   @UseGuards(ThrottlerGuard)
-  reply(@Body({ schema: assistantMessageSchema }) input: AssistantMessageInput) {
-    return this.assistant.reply(input);
+  reply(@CurrentUser() user: AuthenticatedUser, @Body({ schema: assistantMessageSchema }) input: AssistantMessageInput) {
+    return this.assistant.reply(user.id, input);
   }
 
   @Post('bookings/confirm')

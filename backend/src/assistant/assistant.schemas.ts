@@ -49,3 +49,12 @@ export const proposeBookingToolSchema = z
     tickets: z.number().int().min(1).max(10),
   })
   .strict();
+
+// No arguments at all: the user always comes from the JWT, so a model-supplied userId is rejected.
+export const listMyBookingsToolSchema = z.object({}).strict();
+
+export const proposeCancellationToolSchema = z
+  .object({
+    bookingId: z.uuid('bookingId must be a UUID'),
+  })
+  .strict();

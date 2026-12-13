@@ -1,4 +1,4 @@
-import type { EventCategory } from '../generated/prisma/client.js';
+import type { BookingStatus, EventCategory } from '../generated/prisma/client.js';
 
 export interface TicketedEventForAssistant {
   id: string;
@@ -17,10 +17,26 @@ export interface BookingProposal {
   totalInCents: number;
 }
 
+export interface BookingForAssistant {
+  id: string;
+  eventId: string;
+  tickets: number;
+  totalInCents: number;
+  status: BookingStatus;
+  bookedAt: Date;
+  event: TicketedEventForAssistant;
+}
+
+export interface CancellationProposal {
+  booking: BookingForAssistant;
+}
+
 export interface AssistantAnswer {
   message: string;
   events?: TicketedEventForAssistant[];
   bookingProposal?: BookingProposal;
+  bookings?: BookingForAssistant[];
+  cancellationProposal?: CancellationProposal;
 }
 
 export interface ModelToolCall {
