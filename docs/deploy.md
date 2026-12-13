@@ -13,25 +13,36 @@ no code change to deploy; it is all configuration.
 
 ## 1. Backend (Render or Railway)
 
-Create a new Web Service from this repo with:
+The repo includes a Render blueprint, `render.yaml`. The quickest path on Render:
+
+1. **New → Blueprint**, point it at this repo. Render reads `render.yaml` and creates the
+   `boxoffice-api` web service with the right build, start and health-check settings.
+2. It prompts for the env vars marked `sync: false`. Paste the values (the same ones in your local
+   `backend/.env`):
+
+| Key | Value to paste |
+| --- | --- |
+| `DATABASE_URL` | Your Aiven URL, keeping `?sslmode=no-verify`. |
+| `JWT_SECRET` | A long random string (`openssl rand -hex 32`). |
+| `ADMIN_EMAIL` | The admin login email. |
+| `ADMIN_PASSWORD` | At least 8 characters. |
+| `CORS_ORIGIN` | Your exact Vercel URL, e.g. `https://your-app.vercel.app`. |
+| `GEMINI_API_KEY` | Optional; blank disables the assistant. |
+
+The non-secret defaults (`ADMIN_NAME`, `GEMINI_MODEL`, cache TTL, rate limits) are already in
+`render.yaml`. `PORT` is set by Render automatically.
+
+### Setting it up by hand instead (no blueprint)
 
 | Setting | Value |
 | --- | --- |
-| Root directory | `backend` |
-| Build command | `npm install && npm run build` |
-| Start command | `npm run start` |
+| Root directory | leave as repo root |
+| Build command | `npm install && npm run build -w backend` |
+| Start command | `npm run start -w backend` |
+| Health check path | `/api/health` |
 | Node version | 22 or newer |
 
-Environment variables (copy from your local `backend/.env`):
-
-| Key | Notes |
-| --- | --- |
-| `DATABASE_URL` | The Aiven URL. Keep `?sslmode=no-verify` (or use the CA cert for `verify-full`). |
-| `JWT_SECRET` | A long random string (`openssl rand -hex 32`). |
-| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The admin account the seed creates. |
-| `CORS_ORIGIN` | Your Vercel URL, e.g. `https://your-app.vercel.app`. Must match exactly. |
-| `GEMINI_API_KEY` | Optional. Enables the booking assistant. |
-| `PORT` | Leave unset; the host provides it and the app reads `process.env.PORT`. |
+Add the same env vars as above in the service's Environment tab.
 
 The database schema and seed data already live on Aiven from local setup. If you ever use a fresh
 database, run once against it: `npm run db:migrate -w backend` then `npm run seed -w backend`

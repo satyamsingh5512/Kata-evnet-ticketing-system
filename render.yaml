@@ -1,0 +1,49 @@
+# Render blueprint for the Box Office backend (NestJS + PostgreSQL).
+# In Render: New -> Blueprint -> point at this repo. Render reads this file and creates the service.
+# The frontend is NOT here; it is deployed separately on Vercel (see docs/deploy.md).
+#
+# Env vars below marked `sync: false` have NO value in the repo on purpose: Render prompts you to
+# paste each one in the dashboard when you create the service, so no secret is committed. The values
+# are the same ones in your local backend/.env.
+
+services:
+  - type: web
+    name: boxoffice-api
+    runtime: node
+    plan: free
+    region: singapore # closest to an Aiven ap-south / India database; change if yours differs
+    # Repo root is an npm workspaces monorepo, so install at the root and target the backend workspace.
+    buildCommand: npm install && npm run build -w backend
+    startCommand: npm run start -w backend
+    # Render stops routing to the instance if this stops returning 200, and the keep-alive workflow
+    # pings the same path.
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # --- Secrets: paste these in the Render dashboard when prompted ---
+      - key: DATABASE_URL
+        sync: false # your Aiven URL, keep ?sslmode=no-verify
+      - key: JWT_SECRET
+        sync: false # a long random string, e.g. `openssl rand -hex 32`
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false # at least 8 characters
+      - key: CORS_ORIGIN
+        sync: false # your exact Vercel URL, e.g. https://your-app.vercel.app
+      - key: GEMINI_API_KEY
+        sync: false # optional; leave blank to disable the assistant
+      # --- Non-secret defaults: committed, edit here if you want ---
+      - key: ADMIN_NAME
+        value: Admin
+      - key: GEMINI_MODEL
+        value: gemini-3.6-flash
+      - key: EVENT_LIST_CACHE_TTL_MS
+        value: "30000"
+      - key: AUTH_RATE_LIMIT_PER_MINUTE
+        value: "10"
+      - key: ASSISTANT_RATE_LIMIT_PER_MINUTE
+        value: "20"
+    # PORT is not listed: Render sets it automatically and the app reads process.env.PORT.
