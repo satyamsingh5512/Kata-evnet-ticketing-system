@@ -201,3 +201,12 @@ bookable. Real, bookable events stay on `/events` and in the signed-in "Recommen
 - [x] Images lazy-load behind shimmer placeholders; skeleton rows show while the catalog loads
 - [x] Mobile: hamburger menu, compact search, two cards with a peek, and a bottom tab bar
 - [x] At least 10 movies and 8 events per row for every city
+
+## Slice 23: No dead pages
+- [ ] Every internal link reachable from the home page, two clicks deep, opens a page with a real heading, and every `#anchor` exists
+- [ ] Movie cards open `/movies/:id` with synopsis, running time and a More like this row
+- [ ] Themed event cards open `/experiences/:id`; Book tickets searches the real events list, and `npm run seed:discover -w backend` puts those events in the database so it finds them
+- [ ] Activity tiles open `/activities/:id` with places and prices
+- [ ] Stream, Offers, List your show, Corporates, Gift Cards, About, Help, Terms and Privacy are real pages
+- [ ] Social icons open real external sites in a new tab
+- [ ] Unknown paths and unknown movie, experience or activity ids show a 404 page with a way home
