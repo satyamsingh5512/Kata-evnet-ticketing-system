@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { AssistantWidget } from '../assistant/AssistantWidget';
 import { useAuth } from '../auth/AuthContext';
 import { categoryLinks } from '../events/categoryLinks';
 import { Brand } from '../ui/Brand';
@@ -14,6 +15,8 @@ const categoryLinkClass = 'inline-flex min-h-11 items-center text-sm text-white/
 
 export function AppLayout() {
   const { user, isAdmin, logout } = useAuth();
+  // The full assistant page has its own chat, so the corner widget stays out of the way there.
+  const { pathname } = useLocation();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -76,6 +79,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      {user && pathname !== '/assistant' && <AssistantWidget />}
     </div>
   );
 }

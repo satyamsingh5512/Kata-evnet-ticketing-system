@@ -1,5 +1,5 @@
 import { apiRequest } from '../api/client';
-import type { Booking, TicketedEvent } from '../api/types';
+import type { Booking, BookingWithEvent, TicketedEvent } from '../api/types';
 
 export interface AssistantHistoryMessage {
   role: 'user' | 'assistant';
@@ -12,10 +12,16 @@ export interface BookingProposal {
   totalInCents: number;
 }
 
+export interface CancellationProposal {
+  booking: BookingWithEvent;
+}
+
 export interface AssistantAnswer {
   message: string;
   events?: TicketedEvent[];
   bookingProposal?: BookingProposal;
+  bookings?: BookingWithEvent[];
+  cancellationProposal?: CancellationProposal;
 }
 
 export function sendAssistantMessage(message: string, history: AssistantHistoryMessage[]) {

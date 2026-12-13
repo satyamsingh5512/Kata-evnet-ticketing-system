@@ -97,7 +97,7 @@ All routes are under `/api`. Everything except register and login needs `Authori
 | POST   | `/events/:id/book`            | logged in  | `{ tickets }`                                                                                                               |
 | GET    | `/bookings/me`                | logged in  | The caller's bookings with their events, newest first.                                                                      |
 | POST   | `/bookings/:id/cancel`        | owner only | Before the event starts, once.                                                                                              |
-| POST   | `/assistant/messages`         | logged in  | `{ message, history }`; Gemini may search or prepare a proposal, never book. 20 requests/minute/client.                     |
+| POST   | `/assistant/messages`         | logged in  | `{ message, history }`; Gemini may search events, prepare a booking, list the caller's own bookings or prepare a cancellation. It never books or cancels. 20 requests/minute/client. |
 | POST   | `/assistant/bookings/confirm` | logged in  | `{ eventId, tickets }`; explicit user confirmation through the atomic booking service.                                      |
 
 Errors always have a readable `message`: 400 invalid input, 401 not logged in, 403 not an admin,

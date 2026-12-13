@@ -1,50 +1,24 @@
-import { useMutation } from '@tanstack/react-query';
-import { type FormEvent, useRef, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { EventCard } from '../events/EventCard';
 import { errorMessage } from '../lib/errors';
+import { formatDateTime, formatPrice } from '../lib/format';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/QueryStates';
-import {
-  sendAssistantMessage,
-  type AssistantAnswer,
-  type AssistantHistoryMessage,
-  type BookingProposal,
-} from './api';
 import { BookingProposalCard } from './BookingProposalCard';
+import { CancellationProposalCard } from './CancellationProposalCard';
+import { useAssistantConversation } from './useAssistantConversation';
 
-interface ConversationMessage extends AssistantHistoryMessage {
-  id: number;
-}
-
-const STARTERS = ['Find concerts in Pune', 'What can I book under ₹1,000?', 'Show theatre events this weekend'];
+const STARTERS = ['Find concerts in Pune', 'What can I book under ₹1,000?', 'What have I booked?'];
 
 export function AssistantPage() {
-  const [messages, setMessages] = useState<ConversationMessage[]>([]);
   const [draft, setDraft] = useState('');
-  const [events, setEvents] = useState<AssistantAnswer['events']>();
-  const [proposal, setProposal] = useState<BookingProposal>();
-  const [confirmation, setConfirmation] = useState<string>();
-  const nextId = useRef(1);
-
-  const assistant = useMutation({
-    mutationFn: ({ message, history }: { message: string; history: AssistantHistoryMessage[] }) =>
-      sendAssistantMessage(message, history),
-    onSuccess: (answer) => {
-      setMessages((current) => [...current, { id: nextId.current++, role: 'assistant', text: answer.message }]);
-      setEvents(answer.events);
-      setProposal(answer.bookingProposal);
-    },
-  });
+  const conversation = useAssistantConversation();
+  const { messages, events, bookings, proposal, cancellation, confirmation, isPending, error } = conversation;
 
   function submit(message: string) {
-    const cleanMessage = message.trim();
-    if (!cleanMessage || assistant.isPending) return;
-    const history = messages.map(({ role, text }) => ({ role, text })).slice(-12);
-    setMessages((current) => [...current, { id: nextId.current++, role: 'user', text: cleanMessage }]);
+    conversation.submit(message);
     setDraft('');
-    setConfirmation(undefined);
-    assistant.mutate({ message: cleanMessage, history });
   }
 
   function handleSubmit(event: FormEvent) {
@@ -82,8 +56,8 @@ export function AssistantPage() {
             </ol>
           )}
 
-          {assistant.isError && <div className="mt-4"><Alert>{errorMessage(assistant.error)}</Alert></div>}
-          {assistant.isPending && <p role="status" className="mt-4 text-ink-muted">Checking the box office…</p>}
+          {error && <div className="mt-4"><Alert>{errorMessage(error)}</Alert></div>}
+          {isPending && <p role="status" className="mt-4 text-ink-muted">Checking the box office…</p>}
 
           <form onSubmit={handleSubmit} className="mt-5">
             <label htmlFor="assistant-message" className="font-semibold">Message</label>
@@ -92,12 +66,12 @@ export function AssistantPage() {
               rows={3}
               maxLength={2_000}
               value={draft}
-              disabled={assistant.isPending}
+              disabled={isPending}
               onChange={(event) => setDraft(event.target.value)}
               className="mt-1 w-full resize-y rounded-lg border border-line bg-card px-3 py-2"
             />
             <div className="mt-3 flex justify-end">
-              <Button type="submit" variant="primary" disabled={assistant.isPending || !draft.trim()}>Send</Button>
+              <Button type="submit" variant="primary" disabled={isPending || !draft.trim()}>Send</Button>
             </div>
           </form>
         </div>
@@ -107,24 +81,40 @@ export function AssistantPage() {
         <h2 className="text-lg font-bold">Try asking</h2>
         <div className="mt-3 flex flex-col gap-2">
           {STARTERS.map((starter) => (
-            <Button key={starter} className="justify-start text-left" onClick={() => submit(starter)} disabled={assistant.isPending}>
+            <Button key={starter} className="justify-start text-left" onClick={() => submit(starter)} disabled={isPending}>
               {starter}
             </Button>
           ))}
         </div>
       </aside>
 
-      <div className="lg:col-span-2">
+      <div className="flex flex-col gap-4 lg:col-span-2">
         {confirmation && <Alert tone="success">{confirmation}</Alert>}
         {proposal && (
-          <BookingProposalCard
-            proposal={proposal}
-            onCancel={() => setProposal(undefined)}
-            onBooked={(message) => {
-              setProposal(undefined);
-              setConfirmation(message);
-            }}
+          <BookingProposalCard proposal={proposal} onCancel={conversation.dismissProposal} onBooked={conversation.finish} />
+        )}
+        {cancellation && (
+          <CancellationProposalCard
+            proposal={cancellation}
+            onDismiss={conversation.dismissCancellation}
+            onCancelled={conversation.finish}
           />
+        )}
+        {bookings && bookings.length > 0 && (
+          <section aria-labelledby="assistant-bookings">
+            <h2 id="assistant-bookings" className="text-xl font-bold">Your bookings</h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {bookings.map((booking) => (
+                <li key={booking.id} className="rounded-xl bg-card px-4 py-3 shadow-ticket">
+                  <p className="font-semibold">{booking.event.name}</p>
+                  <p className="text-sm text-ink-muted">
+                    {booking.status === 'CANCELLED' ? 'Cancelled' : 'Confirmed'} · {formatDateTime(booking.event.startsAt)} ·{' '}
+                    {booking.tickets === 1 ? '1 ticket' : `${booking.tickets} tickets`} · {formatPrice(booking.totalInCents)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
         {events && events.length > 0 && !proposal && (
           <section aria-labelledby="assistant-results" className="mt-6">
